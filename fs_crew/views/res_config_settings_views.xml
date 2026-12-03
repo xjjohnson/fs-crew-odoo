@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_fs_crew" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.fs_crew</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="90"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="FS Crew" string="FS Crew" name="fs_crew" groups="base.group_system">
+                    <block title="Version and updates" name="fs_crew_update">
+                        <setting string="Installed version" help="Updates come from the FS Crew releases on GitHub.">
+                            <div class="content-group">
+                                <div class="mt8">
+                                    <strong>Installed: <field name="fs_crew_running" class="oe_inline"/></strong>
+                                    <span invisible="not fs_crew_latest"> · Newest on GitHub: <field name="fs_crew_latest" class="oe_inline"/></span>
+                                </div>
+                                <div class="text-muted" invisible="not fs_crew_last_checked">Last checked: <field name="fs_crew_last_checked" class="oe_inline"/></div>
+                                <div class="text-danger" invisible="not fs_crew_check_error"><field name="fs_crew_check_error" class="oe_inline"/></div>
+                                <div class="mt8" invisible="not fs_crew_notes"><field name="fs_crew_notes" readonly="1" nolabel="1"/></div>
+                                <field name="fs_crew_state" invisible="1"/>
+                                <field name="fs_crew_can_rollback" invisible="1"/>
+                                <field name="fs_crew_self_update" invisible="1"/>
+                                <div class="alert alert-warning mt8" role="alert" invisible="fs_crew_state != 'restart'">
+                                    <strong>Restart Odoo to finish.</strong> The new files are in place. Run this on your server, then come back and click Finish update:
+                                    <pre class="mb-0"><field name="fs_crew_restart_line" class="oe_inline"/></pre>
+                                </div>
+                                <div class="alert alert-warning mt8" role="alert" invisible="fs_crew_state != 'finish'">
+                                    <strong>Update waiting.</strong> Odoo has loaded the new files. Click Finish update to apply the update to this database.
+                                </div>
+                                <div class="alert alert-danger mt8" role="alert" invisible="not fs_crew_writable_problem">
+                                    Odoo cannot update this add-on by itself: <field name="fs_crew_writable_problem" class="oe_inline"/>
+                                    <div invisible="not fs_crew_fix_line">One-time fix, run this on your server: <pre class="mb-0"><field name="fs_crew_fix_line" class="oe_inline"/></pre></div>
+                                </div>
+                                <div class="text-muted mt8" invisible="not fs_crew_backup"><field name="fs_crew_backup" class="oe_inline"/></div>
+                                <div class="mt8">
+                                    <button name="action_fs_crew_check" type="object" string="Check now" class="btn btn-secondary me-2"/>
+                                    <button name="action_fs_crew_update" type="object" string="Update now" class="btn btn-primary me-2"
+                                            invisible="fs_crew_state != 'available' or not fs_crew_self_update"
+                                            confirm="Update FS Crew now? Odoo will need a restart afterwards."/>
+                                    <button name="action_fs_crew_finish" type="object" string="Finish update" class="btn btn-primary me-2" invisible="fs_crew_state != 'finish'"/>
+                                    <button name="action_fs_crew_rollback" type="object" string="Go back to the previous version" class="btn btn-link"
+                                            invisible="not fs_crew_can_rollback" confirm="Go back to the previous version? Odoo will need a restart afterwards."/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="GitHub access key" help="Only needed while the FS Crew repository is private. Use a read-only key.">
+                            <field name="fs_crew_github_token" password="True"/>
+                        </setting>
+                    </block>
+                    <block title="Roles" name="fs_crew_roles">
+                        <setting string="Role groups" help="Tech, Dispatcher, Office, Sales, Warehouse and Owner are groups on each user (Settings > Users). Each includes only the Odoo access it needs.">
+                            <div class="mt8"><button name="action_fs_crew_link_groups" type="object" string="Re-check links to installed apps" class="btn btn-link"/></div>
+                        </setting>
+                    </block>
+                    <block title="Business settings" name="fs_crew_business">
+                        <setting string="Payment handles" help="Shown to customers on tickets. No card payments.">
+                            <div class="content-group">
+                                <div class="row mt8"><label class="col-lg-3" string="Cash App" for="fs_crew_cashtag"/><field name="fs_crew_cashtag"/></div>
+                                <div class="row"><label class="col-lg-3" string="Venmo" for="fs_crew_venmo"/><field name="fs_crew_venmo"/></div>
+                                <div class="row"><label class="col-lg-3" string="Zelle" for="fs_crew_zelle"/><field name="fs_crew_zelle"/></div>
+                            </div>
+                        </setting>
+                        <setting string="Review link" help="Where customers leave a review (Google, Yelp, Facebook).">
+                            <field name="fs_crew_review_url"/>
+                        </setting>
+                        <setting string="Pre-written texts" help="Blank means the app's standard wording. Nothing is sent automatically.">
+                            <div class="content-group">
+                                <div class="row mt8"><label class="col-lg-3" string="On my way" for="fs_crew_text_on_my_way"/><field name="fs_crew_text_on_my_way"/></div>
+                                <div class="row"><label class="col-lg-3" string="Arrival time" for="fs_crew_text_eta"/><field name="fs_crew_text_eta"/></div>
+                                <div class="row"><label class="col-lg-3" string="Confirmation" for="fs_crew_text_confirm"/><field name="fs_crew_text_confirm"/></div>
+                                <div class="row"><label class="col-lg-3" string="Review request" for="fs_crew_text_review"/><field name="fs_crew_text_review"/></div>
+                            </div>
+                        </setting>
+                        <setting string="Ticket headings" help="Blank means the standard wording.">
+                            <div class="content-group">
+                                <div class="row mt8"><label class="col-lg-3" string="Plan" for="fs_crew_plan_heading"/><field name="fs_crew_plan_heading"/></div>
+                                <div class="row"><label class="col-lg-3" string="Payments" for="fs_crew_payments_heading"/><field name="fs_crew_payments_heading"/></div>
+                            </div>
+                        </setting>
+                        <setting string="Customer types" help="One per line, in order.">
+                            <field name="fs_crew_customer_types"/>
+                        </setting>
+                        <setting string="Company logo" help="Use the Odoo company logo in the app.">
+                            <field name="fs_crew_use_odoo_logo"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

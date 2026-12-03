@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="fs_crew.UpdateBanner">
+        <button t-if="state.state !== 'none' and state.state !== 'current'" class="btn btn-warning btn-sm mx-2" t-on-click="open" t-esc="label"/>
+    </t>
+</templates>

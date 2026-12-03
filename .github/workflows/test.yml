@@ -1,0 +1,31 @@
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  odoo:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_USER: odoo, POSTGRES_PASSWORD: odoo, POSTGRES_DB: postgres}
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U odoo" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Get Odoo 19
+        run: |
+          git clone --depth 1 --branch 19.0 https://github.com/odoo/odoo.git "$HOME/odoo"
+          grep -v -i -E '^(psycopg2|python-ldap)' "$HOME/odoo/requirements.txt" > /tmp/req.txt
+          pip install -q psycopg2-binary -r /tmp/req.txt
+      - name: Release builds and has the right shape
+        run: python scripts/build_release.py --out /tmp/dist
+      - name: Run the add-on tests
+        run: |
+          python "$HOME/odoo/odoo-bin" --addons-path="$HOME/odoo/addons,$GITHUB_WORKSPACE" \
+            --db_host=localhost --db_user=odoo --db_password=odoo -d ci -i fs_crew \
+            --test-tags /fs_crew --stop-after-init --log-level=test 2>&1 | tee /tmp/odoo.log
+          ! grep -E " (ERROR|CRITICAL) " /tmp/odoo.log

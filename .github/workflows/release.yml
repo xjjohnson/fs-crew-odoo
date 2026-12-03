@@ -1,0 +1,25 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag must match the manifest version
+        run: |
+          python - <<'PY'
+          import ast, os, sys
+          v = ast.literal_eval(open('fs_crew/__manifest__.py').read())['version']
+          v = v[5:] if v.startswith('19.0.') else v
+          tag = os.environ['GITHUB_REF_NAME'].lstrip('v')
+          sys.exit(0 if v == tag else f'tag {tag} != manifest {v}')
+          PY
+      - name: Build
+        run: python scripts/build_release.py --out dist
+      - name: Publish
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "FS Crew $GITHUB_REF_NAME" --generate-notes
