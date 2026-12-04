@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.7.0
+- **Bring older records up to date** (administrators only: FS Crew > Bring older records up to date). Shows how many older parts-request and repair-offer to-dos from the phone app it would turn into real records, and does nothing until the button is pressed (with a confirmation). The older to-dos are never changed or deleted, and pressing it again never makes doubles.
+
+## 0.6.0
+- **Parts requests** as real records (FS Crew > Parts requests): customer, needed-by date, a note, part lines with quantities and a status (Asked, Ordered, Received, Cancelled) that the buyer moves along. `fs_crew.parts.request.fs_crew_create_once(app_id, vals, lines)` never makes a double. Replaces the "Parts request: ..." to-dos once the phone uses it. Nothing is ordered from here.
+- **Repair offers** as real records (FS Crew > Repair offers): a repair found on an inspection that never reached the invoice, with a status (Open, Sold, Declined). The job id and repair id from the phone are unique together, so `fs_crew.repair.offer.fs_crew_offer_once(job_ref, repair_ref, vals)` never makes a double. Replaces the "Offer repair: ..." to-dos and their text marker.
+- The status call lists `parts_requests` and `repair_offers`.
+
+## 0.5.0
+- **Owners can edit the business settings without being an Odoo administrator.** New menu FS Crew > Business settings (Owners and administrators), and a call for the phone, `res.company.fs_crew_save_business(values)`. Only the FS Crew business settings can be changed (never the company name, address or anything else), only on the user's own company, and only by an Owner or administrator.
+- **"This gives them" text for each role** (`fs_crew_gives` on the role groups) and `res.groups.fs_crew_roles()` for a Team screen: key, name, plain-words text and the Odoo access each role links to on this server.
+- **Two more settings:** Industry (garage doors or other) and Discount presets (for example 5, 10, 15). Both are on the settings page, the Owner page and in `fs_crew_business()` (`industry`, `discountPresets`).
+- The status call lists `owner_settings` and `role_text`. CI now installs Invoicing so the reminder tests run there too.
+
 ## 0.4.1
 - **Restart now finishes the upgrade by itself.** After a restart the "Restarting Odoo" page runs the Finish update step once Odoo is back, so new files never run on the old database (that gap made Settings show an Internal Server Error after 0.4.0). Settings > FS Crew > Finish update still works as before.
 - **Ownership is checked for every FS Crew folder** before an update, not only `fs_crew`. A folder Odoo cannot move (for example copied in by hand as root) stops the update with a plain notice and the exact `chown` line.

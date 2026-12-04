@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fs_crew_parts_request_list" model="ir.ui.view">
+        <field name="name">fs_crew.parts.request.list</field>
+        <field name="model">fs_crew.parts.request</field>
+        <field name="arch" type="xml">
+            <list string="Parts requests" decoration-muted="state in ('received', 'cancelled')" decoration-info="state == 'ordered'">
+                <field name="name"/><field name="partner_id"/><field name="needed_by"/><field name="requested_by_id"/><field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="fs_crew_parts_request_form" model="ir.ui.view">
+        <field name="name">fs_crew.parts.request.form</field>
+        <field name="model">fs_crew.parts.request</field>
+        <field name="arch" type="xml">
+            <form string="Parts request">
+                <header>
+                    <button name="action_ordered" type="object" string="Mark ordered" class="btn-primary" invisible="state != 'asked'" groups="fs_crew.group_warehouse,fs_crew.group_owner,base.group_system"/>
+                    <button name="action_received" type="object" string="Mark received" invisible="state not in ('asked', 'ordered')" groups="fs_crew.group_warehouse,fs_crew.group_owner,base.group_system"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state not in ('asked', 'ordered')" groups="fs_crew.group_warehouse,fs_crew.group_owner,base.group_system"/>
+                    <field name="state" widget="statusbar" statusbar_visible="asked,ordered,received"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group><field name="partner_id"/><field name="needed_by"/></group>
+                        <group><field name="requested_by_id"/><field name="app_id" groups="base.group_no_one"/></group>
+                    </group>
+                    <field name="line_ids"><list editable="bottom"><field name="name"/><field name="qty"/></list></field>
+                    <field name="note" placeholder="Note"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="fs_crew_parts_request_search" model="ir.ui.view">
+        <field name="name">fs_crew.parts.request.search</field>
+        <field name="model">fs_crew.parts.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="partner_id"/>
+                <filter name="open" string="Still to order" domain="[('state', '=', 'asked')]"/>
+                <filter name="ordered" string="Ordered" domain="[('state', '=', 'ordered')]"/>
+                <group><filter name="by_state" string="Status" context="{'group_by': 'state'}"/></group>
+            </search>
+        </field>
+    </record>
+    <record id="action_fs_crew_parts_request" model="ir.actions.act_window">
+        <field name="name">Parts requests</field>
+        <field name="res_model">fs_crew.parts.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+
+    <record id="fs_crew_repair_offer_list" model="ir.ui.view">
+        <field name="name">fs_crew.repair.offer.list</field>
+        <field name="model">fs_crew.repair.offer</field>
+        <field name="arch" type="xml">
+            <list string="Repair offers" decoration-muted="state != 'open'">
+                <field name="name"/><field name="where"/><field name="partner_id"/><field name="due_date"/><field name="user_id"/><field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="fs_crew_repair_offer_form" model="ir.ui.view">
+        <field name="name">fs_crew.repair.offer.form</field>
+        <field name="model">fs_crew.repair.offer</field>
+        <field name="arch" type="xml">
+            <form string="Repair offer">
+                <header>
+                    <button name="action_sold" type="object" string="Sold" class="btn-primary" invisible="state != 'open'"/>
+                    <button name="action_declined" type="object" string="Declined" invisible="state != 'open'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="open,sold"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group><field name="name"/><field name="where"/><field name="partner_id"/></group>
+                        <group><field name="due_date"/><field name="user_id"/></group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_fs_crew_repair_offer" model="ir.actions.act_window">
+        <field name="name">Repair offers</field>
+        <field name="res_model">fs_crew.repair.offer</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[]</field>
+    </record>
+
+    <menuitem id="menu_fs_crew_parts_requests" name="Parts requests" parent="menu_fs_crew_root" action="action_fs_crew_parts_request" sequence="20"
+              groups="fs_crew.group_warehouse,fs_crew.group_owner,fs_crew.group_office,base.group_system"/>
+    <menuitem id="menu_fs_crew_repair_offers" name="Repair offers" parent="menu_fs_crew_root" action="action_fs_crew_repair_offer" sequence="30"
+              groups="fs_crew.group_sales,fs_crew.group_office,fs_crew.group_owner,base.group_system"/>
+</odoo>
