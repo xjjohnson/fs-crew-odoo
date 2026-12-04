@@ -9,15 +9,6 @@
         <field name="interval_type">days</field>
         <field name="active">True</field>
     </record>
-    <record id="ir_cron_reminders" model="ir.cron">
-        <field name="name">FS Crew: make the nightly reminders</field>
-        <field name="model_id" ref="model_fs_crew_reminder"/>
-        <field name="state">code</field>
-        <field name="code">model._cron_run()</field>
-        <field name="interval_number">1</field>
-        <field name="interval_type">days</field>
-        <field name="active">True</field>
-    </record>
     <record id="ir_cron_request_once_clean" model="ir.cron">
         <field name="name">FS Crew: forget request ids older than 30 days</field>
         <field name="model_id" ref="model_fs_crew_request_once"/>

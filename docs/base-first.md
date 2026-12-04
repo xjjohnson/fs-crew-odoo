@@ -34,3 +34,12 @@ Build in this add-on only if nothing fits, or ours is clearly better.
 | Recipe (BoM) changes | `mrp_bom_tracking` (tracks BoM fields and component changes in the log) | Candidate to replace recipe versions |
 | Kitchen checks | `quality_control_oca`, `quality_control_stock_oca` | Candidate for kitchen checks, shelf checks |
 | Batch steps | Base work orders; OCA `mrp_workorder_sequence`, `mrp_progress_button` | Candidate, depends on work orders being used |
+
+## Decisions for 1.0.0 (Dec 4 2026)
+| Piece | Base Odoo / OCA | Verdict |
+|---|---|---|
+| Updater | none (Odoo cannot install an add-on from GitHub) | Keep |
+| Repeat-safe saves | none (no idempotency over JSON-RPC) | Keep |
+| Role groups + `my_access` + status | groups are base Odoo; one call and detection are missing | Keep, small |
+| Push to phones | Odoo has browser push only | Keep, last, untested |
+| Plans, business settings, reminders, warranty, truck, repair offers, food part | Company fields, Odoo products, `fieldservice_recurring`, activities, `fieldservice_equipment_warranty`, `fieldservice_vehicle`, Manufacturing, Quality | Out until the app states its case |

@@ -10,7 +10,6 @@
         <field name="category_id" ref="module_category_fs_crew"/>
     </record>
     <record id="group_tech" model="res.groups">
-        <field name="fs_crew_gives">Do their own jobs in the app: on my way, arrive, inspect, write the ticket, take photos and a signature, and use truck stock. It does not include business settings or roles.</field>
         <field name="name">Tech</field>
         <field name="comment">Field work: jobs, inspections, tickets, truck stock.</field>
         <field name="privilege_id" ref="privilege_tech"/>
@@ -22,7 +21,6 @@
         <field name="category_id" ref="module_category_fs_crew"/>
     </record>
     <record id="group_dispatch" model="res.groups">
-        <field name="fs_crew_gives">Give out jobs and see each tech's day and the map. It does not include business settings or roles.</field>
         <field name="name">Dispatcher</field>
         <field name="comment">Gives out jobs and sees each tech's day.</field>
         <field name="privilege_id" ref="privilege_dispatch"/>
@@ -34,7 +32,6 @@
         <field name="category_id" ref="module_category_fs_crew"/>
     </record>
     <record id="group_office" model="res.groups">
-        <field name="fs_crew_gives">Write and send invoices and quotes, record payments (check, Cash App, Venmo, Zelle, cash) and keep customers up to date. It does not include business settings or roles.</field>
         <field name="name">Office</field>
         <field name="comment">Invoices, payments, quotes and customers.</field>
         <field name="privilege_id" ref="privilege_office"/>
@@ -46,7 +43,6 @@
         <field name="category_id" ref="module_category_fs_crew"/>
     </record>
     <record id="group_sales" model="res.groups">
-        <field name="fs_crew_gives">Write quotes, follow up with customers and handle plan renewals. It does not include business settings or roles.</field>
         <field name="name">Sales</field>
         <field name="comment">Quotes, follow-ups and renewals.</field>
         <field name="privilege_id" ref="privilege_sales"/>
@@ -58,7 +54,6 @@
         <field name="category_id" ref="module_category_fs_crew"/>
     </record>
     <record id="group_warehouse" model="res.groups">
-        <field name="fs_crew_gives">Keep inventory, move stock to trucks and do all the buying (purchase orders and receiving parts). It does not include business settings or roles.</field>
         <field name="name">Warehouse</field>
         <field name="comment">Inventory and all the buying.</field>
         <field name="privilege_id" ref="privilege_warehouse"/>
@@ -70,9 +65,8 @@
         <field name="category_id" ref="module_category_fs_crew"/>
     </record>
     <record id="group_owner" model="res.groups">
-        <field name="fs_crew_gives">Everything a Dispatcher can do, plus the FS Crew business settings and maintenance plans. It does not make someone an Odoo administrator.</field>
         <field name="name">Owner</field>
-        <field name="comment">Management and business settings. Also includes Dispatcher.</field>
+        <field name="comment">Management. Also includes Dispatcher.</field>
         <field name="privilege_id" ref="privilege_owner"/>
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
     </record>

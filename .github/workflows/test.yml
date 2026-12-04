@@ -21,12 +21,11 @@ jobs:
           git clone --depth 1 --branch 19.0 https://github.com/odoo/odoo.git "$HOME/odoo"
           grep -v -i -E '^(psycopg2|python-ldap)' "$HOME/odoo/requirements.txt" > /tmp/req.txt
           pip install -q psycopg2-binary -r /tmp/req.txt
-          git clone --depth 1 --branch 19.0 https://github.com/OCA/field-service.git "$HOME/field-service"
       - name: Release builds and has the right shape
         run: python scripts/build_release.py --out /tmp/dist
       - name: Run the add-on tests
         run: |
-          python "$HOME/odoo/odoo-bin" --addons-path="$HOME/odoo/addons,$HOME/field-service,$GITHUB_WORKSPACE" \
-            --db_host=localhost --db_user=odoo --db_password=odoo -d ci -i fs_crew,fs_crew_fieldservice,fieldservice_vehicle,account,fs_crew_food \
+          python "$HOME/odoo/odoo-bin" --addons-path="$HOME/odoo/addons,$GITHUB_WORKSPACE" \
+            --db_host=localhost --db_user=odoo --db_password=odoo -d ci -i fs_crew \
             --test-tags fs_crew --stop-after-init --log-level=test 2>&1 | tee /tmp/odoo.log
           ! grep -E " (ERROR|CRITICAL) " /tmp/odoo.log

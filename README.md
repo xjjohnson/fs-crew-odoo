@@ -1,28 +1,20 @@
 # FS Crew for Odoo
 
-An optional Odoo 19 add-on for the FS Crew / Johnsons phone app. **The phone app works without it.** When it is installed, the app can use real Odoo fields and groups in place of its workarounds (see `docs/app-detection.md`).
+A small, optional Odoo 19 add-on for the Johnsons (garage door) and food phone apps. **The apps work without it.** It holds only what base Odoo and the OCA 19.0 modules do not have and the apps really need. Every piece must pass `docs/base-first.md`.
 
-The release holds these modules (all share one version number):
+Version 1.0.0 is a fresh start. The earlier code (0.1 to 0.12) is kept on the branch `archive/0.12` and is not part of this release.
 
-- `fs_crew` (core, below)
-- `fs_crew_fieldservice`: unique app ids on Field Service orders and equipment, with a safe "create once" call (needs OCA Field Service)
-- `fs_crew_food`: the food business part (food business Odoo only; needs Manufacturing, Sales, Purchase, Inventory and Invoicing): real records for batches, deliveries, feedback and kitchen logs, food roles, one-call actions and summary numbers. Install it from Apps on the food Odoo only.
+## What it holds
+- **Updater** (Settings > FS Crew): shows the installed version, checks GitHub releases, installs a new release with safety checks, restarts Odoo, finishes the upgrade, and can go back. `docs/updater.md`.
+- **Repeat-safe saves**: a request id is remembered for 30 days with its answer, so a resend after bad signal does nothing twice. `fs_crew.request.once.fs_crew_create_once(request_id, model, vals)`. Normal Odoo rights apply.
+- **Roles and status**: six role groups (Tech, Dispatcher, Office, Sales, Warehouse, Owner), `res.users.fs_crew_my_access()` and `fs_crew.status.get_status()`.
+- **Push messages** (not yet tested on a real phone): the business's own Firebase key kept in Odoo, per-user device addresses.
 
-The core module contains:
-
-- **Updater** (Settings > FS Crew): shows the installed version, checks GitHub releases, installs a new release with safety checks, and can go back. See `docs/updater.md`.
-- **Role groups**: Tech, Dispatcher, Office, Sales, Warehouse, Owner. Each includes only the Odoo access it needs, when that Odoo app is installed (including OCA Field Service).
-- **Business settings** as real fields on the company (payment handles, review link, texts, headings, customer types, logo switch).
-- **Maintenance plans** as real records (fee, schedule, term, renewal, perks, customer types).
-- **Status call** (`fs_crew.status.get_status`) the app uses to detect the add-on, its version and features.
-
-Install: see `docs/install.md`. Needs Odoo 19 Community. Field Service (OCA) is optional for the core; its groups are linked if it is installed.
+The calls are listed in `docs/app-detection.md`. What changed for the apps: `docs/app-impact.md`. How to install: `docs/install.md`.
 
 ## Developing
-
 ```
 python scripts/build_release.py        # builds dist/fs_crew-<version>.zip and .sha256
 odoo-bin -d test -i fs_crew --test-tags fs_crew --stop-after-init
 ```
-
-Releases: raise `version` in `fs_crew/__manifest__.py` and merge to `main`. The `Release` workflow sees there is no release for that version yet, builds the zip and checksum, and publishes `vX.Y.Z`.
+Releases: raise `version` in `fs_crew/__manifest__.py` and merge to `main`. The `Release` workflow builds the zip and checksum and publishes `vX.Y.Z`.
