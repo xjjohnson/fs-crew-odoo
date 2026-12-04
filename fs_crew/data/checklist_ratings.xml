@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="rating_good" model="fs_crew.checklist.rating"><field name="key">good</field><field name="name">Good</field><field name="points">2</field></record>
+    <record id="rating_fair" model="fs_crew.checklist.rating"><field name="key">fair</field><field name="name">Fair</field><field name="points">1</field></record>
+    <record id="rating_poor" model="fs_crew.checklist.rating"><field name="key">poor</field><field name="name">Poor</field><field name="points">0</field></record>
+    <record id="rating_risk" model="fs_crew.checklist.rating"><field name="key">risk</field><field name="name">Safety risk</field><field name="points">0</field></record>
+    <record id="rating_na" model="fs_crew.checklist.rating"><field name="key">na</field><field name="name">N/A</field><field name="points">0</field></record>
+    <record id="rating_compliant" model="fs_crew.checklist.rating"><field name="key">compliant</field><field name="name">Compliant</field><field name="points">1</field></record>
+    <record id="rating_non" model="fs_crew.checklist.rating"><field name="key">non</field><field name="name">Non-compliant</field><field name="points">0</field></record>
+    <record id="rating_pass" model="fs_crew.checklist.rating"><field name="key">pass</field><field name="name">Pass</field><field name="points">1</field></record>
+    <record id="rating_fail" model="fs_crew.checklist.rating"><field name="key">fail</field><field name="name">Fail</field><field name="points">0</field></record>
+</odoo>

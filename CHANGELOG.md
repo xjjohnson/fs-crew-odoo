@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.0
+- **Tech to truck.** OCA's Field Service Vehicles already has a real "Default Vehicle" on each Field Service worker (and fills it onto new jobs). The add-on now gives the app a read-only answer from it: `fsm.person.fs_crew_my_truck()` for the signed-in user and `fs_crew_truck_for_person(person_id)`, each `{id, name}` or False. The worker's Default Vehicle wins; failing that, the one truck that lists them as driver; never a guess between two. Set the Default Vehicle on the worker in Odoo. The status call lists `truck` only where Vehicles is installed.
+- CI also installs Field Service Vehicles so these tests run.
+
+## 0.9.0
+- **Inspection checklist owned by the add-on** (Owners and administrators: FS Crew > Inspection checklist). The lines of the checklist (door, opener and the four gate parts) as real records: what the tech checks, the answers offered (four scales), trained-techs-only, order, hide. Door and opener makers. The nine answers with the points each is worth in the score. The button "Fill in the standard checklist" copies the app's built-in list into any part that is still empty and never touches a part that already has lines.
+- `fs_crew.checklist.item.fs_crew_checklist()` gives the app the checklist in its own shape (any signed-in user). A part with no lines is left out, so the app keeps using its built-in list for it. A line's code, which answers are saved under, never changes after it is made.
+- The status call lists `checklist`. The phone keeps reading the Odoo Surveys until its own PR switches over; nothing changes there before then.
+
 ## 0.8.0
 - **Push messages to phones (add-on side).** Each business uses its own Firebase project: an administrator pastes the Firebase key file once (Settings > FS Crew > Push messages). It is checked, saved where only administrators can reach it, and never shown again; nothing returns it, and "Remove the saved key" deletes it. Odoo then sends straight to Google (fixed addresses only, no relay).
 - Phones register their address after sign-in (`fs_crew.push.device.fs_crew_register_device(token, platform, app)`, `fs_crew_unregister_device(token)`). A phone that signs in as someone else moves to them; each person can remove only their own. Addresses Google says are dead are removed.
