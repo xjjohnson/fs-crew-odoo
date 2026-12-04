@@ -4,12 +4,16 @@ from odoo import api, models
 # with the number it was built for (see docs/app-detection.md).
 COMPATIBLE = 1
 
-FEATURES = ['status', 'roles', 'business_settings', 'maintenance_plans']
 
 
 class FsCrewStatus(models.AbstractModel):
     _name = 'fs_crew.status'
     _description = 'FS Crew add-on status (read only)'
+
+    @api.model
+    def _features(self):
+        """Feature names this install provides. Other FS Crew modules extend this list."""
+        return ['status', 'roles', 'business_settings', 'maintenance_plans']
 
     @api.model
     def get_status(self):
@@ -19,6 +23,7 @@ class FsCrewStatus(models.AbstractModel):
             'addon': 'fs_crew',
             'version': updater._running_version(),
             'compatible': COMPATIBLE,
-            'features': list(FEATURES),
+            'features': self._features(),
+            'modules': updater._modules_info(),
             'restart_pending': updater._state_name() in ('restart', 'finish'),
         }

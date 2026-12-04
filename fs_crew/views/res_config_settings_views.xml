@@ -15,15 +15,20 @@
                                     <strong>Installed: <field name="fs_crew_running" class="oe_inline"/></strong>
                                     <span invisible="not fs_crew_latest"> · Newest on GitHub: <field name="fs_crew_latest" class="oe_inline"/></span>
                                 </div>
+                                <div class="text-muted" invisible="not fs_crew_modules">Parts installed: <field name="fs_crew_modules" class="oe_inline"/></div>
+                                <div class="mt8" invisible="not fs_crew_not_installed">Available but not installed: <field name="fs_crew_not_installed" class="oe_inline"/>.
+                                    <button name="action_fs_crew_refresh_apps" type="object" string="Refresh Apps list" class="btn btn-link"/> then install it under Apps.</div>
                                 <div class="text-muted" invisible="not fs_crew_last_checked">Last checked: <field name="fs_crew_last_checked" class="oe_inline"/></div>
                                 <div class="text-danger" invisible="not fs_crew_check_error"><field name="fs_crew_check_error" class="oe_inline"/></div>
                                 <div class="mt8" invisible="not fs_crew_notes"><field name="fs_crew_notes" readonly="1" nolabel="1"/></div>
                                 <field name="fs_crew_state" invisible="1"/>
+                                <field name="fs_crew_restart_mode" invisible="1"/>
                                 <field name="fs_crew_can_rollback" invisible="1"/>
                                 <field name="fs_crew_self_update" invisible="1"/>
                                 <div class="alert alert-warning mt8" role="alert" invisible="fs_crew_state != 'restart'">
-                                    <strong>Restart Odoo to finish.</strong> The new files are in place. Run this on your server, then come back and click Finish update:
-                                    <pre class="mb-0"><field name="fs_crew_restart_line" class="oe_inline"/></pre>
+                                    <strong>Restart Odoo to finish.</strong> The new files are in place. Press the button below. Odoo goes away for about a minute, then this page opens again and you press Finish update.
+                                    <div class="mt8" invisible="not fs_crew_restart_note"><field name="fs_crew_restart_note" class="oe_inline"/></div>
+                                    <div class="text-muted small mt8">Prefer to do it yourself? Run this on your server instead: <code><field name="fs_crew_restart_line" class="oe_inline"/></code></div>
                                 </div>
                                 <div class="alert alert-warning mt8" role="alert" invisible="fs_crew_state != 'finish'">
                                     <strong>Update waiting.</strong> Odoo has loaded the new files. Click Finish update to apply the update to this database.
@@ -38,6 +43,9 @@
                                     <button name="action_fs_crew_update" type="object" string="Update now" class="btn btn-primary me-2"
                                             invisible="fs_crew_state != 'available' or not fs_crew_self_update"
                                             confirm="Update FS Crew now? Odoo will need a restart afterwards."/>
+                                    <button name="action_fs_crew_restart" type="object" string="Restart Odoo" class="btn btn-primary me-2"
+                                            invisible="fs_crew_state != 'restart' or fs_crew_restart_mode == 'blocked'"
+                                            confirm="Restart Odoo now? Everyone is signed out of their page for about a minute; unsaved work is lost."/>
                                     <button name="action_fs_crew_finish" type="object" string="Finish update" class="btn btn-primary me-2" invisible="fs_crew_state != 'finish'"/>
                                     <button name="action_fs_crew_rollback" type="object" string="Go back to the previous version" class="btn btn-link"
                                             invisible="not fs_crew_can_rollback" confirm="Go back to the previous version? Odoo will need a restart afterwards."/>

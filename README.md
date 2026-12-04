@@ -2,7 +2,12 @@
 
 An optional Odoo 19 add-on for the FS Crew / Johnsons phone app. **The phone app works without it.** When it is installed, the app can use real Odoo fields and groups in place of its workarounds (see `docs/app-detection.md`).
 
-Version 0.1.0 contains:
+The release holds these modules (all share one version number):
+
+- `fs_crew` (core, below)
+- `fs_crew_fieldservice`: unique app ids on Field Service orders and equipment, with a safe "create once" call (needs OCA Field Service)
+
+The core module contains:
 
 - **Updater** (Settings > FS Crew): shows the installed version, checks GitHub releases, installs a new release with safety checks, and can go back. See `docs/updater.md`.
 - **Role groups**: Tech, Dispatcher, Office, Sales, Warehouse, Owner. Each includes only the Odoo access it needs, when that Odoo app is installed (including OCA Field Service).
@@ -10,13 +15,13 @@ Version 0.1.0 contains:
 - **Maintenance plans** as real records (fee, schedule, term, renewal, perks, customer types).
 - **Status call** (`fs_crew.status.get_status`) the app uses to detect the add-on, its version and features.
 
-Install: see `docs/install.md`. Needs Odoo 19 Community. Field Service (OCA) is optional for this version; its groups are linked if it is installed.
+Install: see `docs/install.md`. Needs Odoo 19 Community. Field Service (OCA) is optional for the core; its groups are linked if it is installed.
 
 ## Developing
 
 ```
 python scripts/build_release.py        # builds dist/fs_crew-<version>.zip and .sha256
-odoo-bin -d test -i fs_crew --test-tags /fs_crew --stop-after-init
+odoo-bin -d test -i fs_crew --test-tags fs_crew --stop-after-init
 ```
 
 Releases: raise `version` in `fs_crew/__manifest__.py` and merge to `main`. The `Release` workflow sees there is no release for that version yet, builds the zip and checksum, and publishes `vX.Y.Z`.
