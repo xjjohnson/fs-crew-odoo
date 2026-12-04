@@ -211,3 +211,53 @@ class TestUpdater(TransactionCase):
         for url in ('http://github.com/x', 'https://evil.example.com/x', 'file:///etc/passwd'):
             with self.assertRaises(UserError):
                 self.U._http_get(url)
+
+    def test_restart_button(self):
+        """Admin only; calls Odoo's restart after a short delay so the page gets its answer."""
+        calls = []
+        delays = []
+
+        class FakeTimer:
+            def __init__(self, delay, fn):
+                delays.append(delay)
+                self.fn = fn
+
+            def start(self):
+                self.fn()
+        with mock.patch('threading.Timer', FakeTimer), mock.patch.object(type(self.U), '_restart_now', lambda s: calls.append(1)):
+            self.assertTrue(self.U.restart_odoo()['restarting'])
+            user = self.env['res.users'].create({'name': 'P2', 'login': 'p2@example.com', 'group_ids': [(6, 0, [self.env.ref('base.group_user').id])]})
+            with self.assertRaises(AccessError):
+                self.U.with_user(user).restart_odoo()
+        self.assertEqual(calls, [1])
+        self.assertTrue(delays and delays[0] >= 1, 'a delay lets the page answer first')
+
+    def test_restart_and_fix_lines(self):
+        self.assertTrue(self.U._restart_line().startswith(('sudo systemctl restart ', 'docker restart ')))
+        self.assertIn(str(self.addons), self.U._fix_line())
+
+    def test_restart_modes(self):
+        U = type(self.U)
+        cfg = __import__('odoo').tools.config
+        # single process: Odoo restarts itself in place
+        with mock.patch.dict(cfg.options, {'workers': 0}):
+            self.assertEqual(self.U._restart_mode()[0], 'in_place')
+            with mock.patch('odoo.service.server.restart') as r:
+                self.U._restart_now()
+            r.assert_called_once()
+        # several workers + a service that restarts itself: exit cleanly (SIGTERM to the master)
+        with mock.patch.dict(cfg.options, {'workers': 2}), mock.patch.object(U, '_systemd_restart_policy', lambda s: 'always'):
+            self.assertEqual(self.U._restart_mode()[0], 'supervisor')
+            with mock.patch('os.kill') as k:
+                self.U._restart_now()
+            self.assertEqual(k.call_args[0][0], os.getppid())
+        # several workers + a service that would NOT come back: refuse, say what to run
+        with mock.patch.dict(cfg.options, {'workers': 2}), mock.patch.object(U, '_systemd_restart_policy', lambda s: 'no'):
+            mode, note = self.U._restart_mode()
+            self.assertEqual(mode, 'blocked')
+            self.assertIn('Restart=always', note)
+            with self.assertRaises(UserError):
+                self.U.restart_odoo()
+        # several workers and no way to check: the page says so instead of promising
+        with mock.patch.dict(cfg.options, {'workers': 2}), mock.patch.object(U, '_systemd_restart_policy', lambda s: None):
+            self.assertEqual(self.U._restart_mode()[0], 'unsure')

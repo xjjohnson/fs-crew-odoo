@@ -3,6 +3,7 @@
 ## 0.1.1
 - Update test release: one sentence added to the version help text on Settings > FS Crew. If it shows, Update now, the restart and Finish update all worked.
 - **The updater can now install a release that holds several modules** (core first), refuses one whose modules disagree on the version, and lists a new part that is not installed here so it can be installed under Apps. A release with only `fs_crew` works exactly as before. This must ship before any release that adds a second module, because the 0.1.0 updater accepts only one folder.
+- **Restart Odoo button** on the settings page (Odoo's own in-place restart, no sudo), with a "restarting" page that opens Odoo again by itself. The by-hand restart line and the permission line now name your real systemd service and Odoo user. Install docs cover systemd first, Docker second.
 - The status call reports installed modules and their versions (`modules`).
 
 ## 0.1.0

@@ -15,6 +15,8 @@ import os
 import re
 import shutil
 import socket
+import sys
+import threading
 import tempfile
 import urllib.parse
 import zipfile
@@ -194,21 +196,38 @@ class FsCrewUpdater(models.AbstractModel):
         return None
 
     @api.model
+    def _systemd_unit(self):
+        """The systemd service this Odoo runs as (from its control group), or 'odoo'."""
+        try:
+            with open('/proc/self/cgroup', encoding='utf-8') as f:
+                for line in f:
+                    m = re.search(r'([\w@.\-]+\.service)', line)
+                    if m:
+                        return m.group(1)[:-len('.service')]
+        except OSError:
+            pass
+        return 'odoo'
+
+    @api.model
     def _restart_line(self):
+        """The line to run by hand (the Restart button does the same without it)."""
         if os.path.exists('/.dockerenv'):
             return 'docker restart %s' % socket.gethostname()
-        return 'sudo systemctl restart odoo'
+        return 'sudo systemctl restart %s' % self._systemd_unit()
 
     @api.model
     def _fix_line(self):
+        """One line that gives the Odoo user ownership of the folder that holds the add-ons."""
         parent = os.path.dirname(self._addon_dir())
         if os.path.exists('/.dockerenv'):
-            return 'docker exec -u 0 %s chown -R odoo:odoo %s' % (socket.gethostname(), parent)
+            return 'docker exec -u 0 %s chown -R %s:%s %s' % (socket.gethostname(), os.getuid(), os.getgid(), parent)
         try:
-            user = os.getlogin()
-        except OSError:
-            user = 'odoo'
-        return 'sudo chown -R %s: %s' % (user if user != 'root' else 'odoo', parent)
+            import grp
+            import pwd
+            user, group = pwd.getpwuid(os.getuid()).pw_name, grp.getgrgid(os.getgid()).gr_name
+        except (ImportError, KeyError):
+            user = group = 'odoo'
+        return 'sudo chown -R %s:%s %s' % (user, group, parent)
 
     # ----------------------------------------------------------------- network
     @api.model
@@ -458,6 +477,61 @@ class FsCrewUpdater(models.AbstractModel):
         return mods.button_immediate_upgrade()
 
     @api.model
+    def _systemd_restart_policy(self):
+        """The service's Restart= setting ('always', 'no', ...), or None when it cannot be read."""
+        import subprocess
+        try:
+            out = subprocess.run(['systemctl', 'show', '-p', 'Restart', '--value', self._systemd_unit()], capture_output=True, text=True, timeout=5)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        val = (out.stdout or '').strip()
+        return val if out.returncode == 0 and val else None
+
+    @api.model
+    def _restart_mode(self):
+        """How the Restart button works here: ('in_place' | 'supervisor' | 'unsure' | 'blocked', plain-words note).
+        in_place: Odoo restarts itself (single-process Odoo). supervisor: Odoo exits cleanly and systemd or Docker
+        starts it again, which needs a restart policy (multi-process Odoo has no safe in-place restart)."""
+        if not odoo.tools.config['workers']:
+            return 'in_place', ''
+        policy = self._systemd_restart_policy()
+        if policy in ('always', 'on-success'):
+            return 'supervisor', ''
+        if policy is not None:
+            unit = self._systemd_unit()
+            fix = ("sudo mkdir -p /etc/systemd/system/%(u)s.service.d && printf '[Service]\\nRestart=always\\n' | "
+                   "sudo tee /etc/systemd/system/%(u)s.service.d/restart.conf >/dev/null && sudo systemctl daemon-reload") % {'u': unit}
+            return 'blocked', 'Odoo runs with several workers, so it needs the service set to start itself again after it stops. Run this once on the server, then the button works: ' + fix
+        if os.path.exists('/.dockerenv'):
+            return 'unsure', 'Odoo runs with several workers, so Docker must start the container again after it stops (restart policy "unless-stopped"). I cannot check that from inside the container.'
+        return 'unsure', 'Odoo runs with several workers, so the service must start itself again after it stops, and I cannot check that here.'
+
+    @api.model
+    def _restart_now(self):
+        """Stops or restarts this Odoo; see _restart_mode. Overridden by tests."""
+        mode, _note = self._restart_mode()
+        if mode == 'in_place':
+            from odoo.service import server
+            # Odoo starts itself again as "python <args>" looked up on PATH. Put the folder of the Python
+            # that is running now first, so a virtualenv install restarts with its own Python, not the system one.
+            os.environ['PATH'] = os.path.dirname(sys.executable) + os.pathsep + os.environ.get('PATH', '')
+            server.restart()
+        else:
+            import signal
+            os.kill(os.getppid(), signal.SIGTERM)  # a worker's parent is the master: it stops cleanly, the supervisor starts it again
+
+    @api.model
+    def restart_odoo(self):
+        """Restarts Odoo a moment after this call returns, so the page gets its answer first."""
+        self._require_admin()
+        mode, note = self._restart_mode()
+        if mode == 'blocked':
+            raise UpdateError(note)
+        _logger.warning('FS Crew: restart requested by %s (%s)', self.env.user.login, mode)
+        threading.Timer(2.0, self._restart_now).start()
+        return {'restarting': True, 'mode': mode, 'note': note}
+
+    @api.model
     def refresh_apps_list(self):
         """So a new FS Crew part that arrived with an update shows up under Apps."""
         self._require_admin()
@@ -486,6 +560,8 @@ class FsCrewUpdater(models.AbstractModel):
             'writable_problem': problem or '',
             'fix_line': self._fix_line() if problem else '',
             'restart_line': self._restart_line(),
+            'restart_mode': self._restart_mode()[0],
+            'restart_note': self._restart_mode()[1],
             'backup': self._param(P_BACKUP),
             'can_rollback': os.path.isdir(os.path.join(self._updates_dir(), 'previous', ADDON)),
             'self_update': self._self_update_enabled(),
