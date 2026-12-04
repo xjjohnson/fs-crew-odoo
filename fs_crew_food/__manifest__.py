@@ -7,7 +7,7 @@ the food business's Odoo. Batch steps, delivered state, order feedback, recipe v
 kitchen logs as real records instead of chatter notes and surveys; food roles; one-call actions and
 summary numbers for the app. The food app works without it.
 """,
-    'version': '19.0.0.11.1',
+    'version': '19.0.0.12.0',
     'category': 'Manufacturing',
     'author': 'FS Crew',
     'website': 'https://github.com/xjjohnson/fs-crew-odoo',

@@ -6,16 +6,15 @@
         <field name="arch" type="xml">
             <form string="Bring older records up to date" create="false">
                 <sheet>
-                    <p>Older parts requests and repair offers made by the phone app are to-dos. This turns them into real records. Nothing happens until you press the button. The older to-dos are not changed or deleted, and pressing it again never makes doubles.</p>
+                    <p>Older repair offers made by the phone app are to-dos. This turns them into real records. Nothing happens until you press the button. The older to-dos are not changed or deleted, and pressing it again never makes doubles.</p>
                     <group>
-                        <field name="parts_count"/>
                         <field name="offers_count"/>
                     </group>
                     <field name="result" invisible="not result" nolabel="1"/>
                 </sheet>
                 <footer>
                     <button string="Bring them up to date" name="action_run" type="object" class="btn-primary"
-                            invisible="parts_count == 0 and offers_count == 0"
+                            invisible="offers_count == 0"
                             confirm="Bring these older records over now? The older to-dos are left as they are."/>
                     <button string="Close" special="cancel"/>
                 </footer>

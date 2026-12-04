@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.12.0
+- **Parts requests and the inspection checklist are gone** (they were made redundant by the phone app moving to Odoo Purchasing and Surveys, issue #32). Removed: the Parts requests record and menu, the Inspection checklist (items, makers, ratings, "Fill in the standard checklist") and its menu, and the parts-request part of "Bring older records up to date" (repair offers stay). The status call no longer lists `parts_requests` or `checklist`. Upgrading deletes any saved parts requests and custom checklist lines. Phones older than 0.6.74 can no longer send parts requests here. Send them to Purchasing instead.
+
 ## 0.11.1
 - **FS Crew tile no longer stuck on Business settings.** Business settings is now the last entry and opens as a full page, so the tile opens a list and the other entries can be reached on a phone.
 
