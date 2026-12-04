@@ -30,6 +30,7 @@ instead of workarounds.
         'views/requests_views.xml',
         'views/catch_up_views.xml',
         'views/checklist_views.xml',
+        'views/app_setting_views.xml',
         'views/res_config_settings_views.xml',
         'data/cron.xml',
     ],
