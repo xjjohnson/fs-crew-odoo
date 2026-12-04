@@ -37,7 +37,7 @@
         <field name="target">new</field>
     </record>
 
-    <menuitem id="menu_fs_crew_root" name="FS Crew" sequence="90" groups="fs_crew.group_owner,base.group_system"/>
-    <menuitem id="menu_fs_crew_business_settings" name="Business settings" parent="menu_fs_crew_root"
+    <menuitem id="menu_fs_crew_root" name="FS Crew" sequence="90"/>
+    <menuitem id="menu_fs_crew_business_settings" name="Business settings" parent="menu_fs_crew_root" groups="fs_crew.group_owner,base.group_system"
               action="action_fs_crew_business_settings" sequence="10"/>
 </odoo>
