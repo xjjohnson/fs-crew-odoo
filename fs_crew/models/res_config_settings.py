@@ -29,6 +29,8 @@ class ResConfigSettings(models.TransientModel):
     fs_crew_fix_line = fields.Char(compute='_compute_fs_crew')
     fs_crew_restart_line = fields.Char(compute='_compute_fs_crew')
     fs_crew_backup = fields.Char(compute='_compute_fs_crew')
+    fs_crew_modules = fields.Char(compute='_compute_fs_crew')
+    fs_crew_not_installed = fields.Char(compute='_compute_fs_crew')
     fs_crew_can_rollback = fields.Boolean(compute='_compute_fs_crew')
     fs_crew_self_update = fields.Boolean(compute='_compute_fs_crew')
     fs_crew_github_token = fields.Char(
@@ -49,6 +51,8 @@ class ResConfigSettings(models.TransientModel):
             r.fs_crew_fix_line = s.get('fix_line', '')
             r.fs_crew_restart_line = s.get('restart_line', '')
             r.fs_crew_backup = s.get('backup', '')
+            r.fs_crew_modules = ', '.join('%s %s' % kv for kv in s.get('modules', {}).items())
+            r.fs_crew_not_installed = ', '.join(s.get('not_installed', []))
             r.fs_crew_can_rollback = s.get('can_rollback', False)
             r.fs_crew_self_update = s.get('self_update', False)
 
@@ -65,6 +69,10 @@ class ResConfigSettings(models.TransientModel):
 
     def action_fs_crew_finish(self):
         return self.env['fs_crew.updater'].finish_update() or self._fs_crew_reload()
+
+    def action_fs_crew_refresh_apps(self):
+        self.env['fs_crew.updater'].refresh_apps_list()
+        return self._fs_crew_reload()
 
     def action_fs_crew_rollback(self):
         self.env['fs_crew.updater'].rollback()

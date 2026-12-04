@@ -15,6 +15,9 @@
                                     <strong>Installed: <field name="fs_crew_running" class="oe_inline"/></strong>
                                     <span invisible="not fs_crew_latest"> · Newest on GitHub: <field name="fs_crew_latest" class="oe_inline"/></span>
                                 </div>
+                                <div class="text-muted" invisible="not fs_crew_modules">Parts installed: <field name="fs_crew_modules" class="oe_inline"/></div>
+                                <div class="mt8" invisible="not fs_crew_not_installed">Available but not installed: <field name="fs_crew_not_installed" class="oe_inline"/>.
+                                    <button name="action_fs_crew_refresh_apps" type="object" string="Refresh Apps list" class="btn btn-link"/> then install it under Apps.</div>
                                 <div class="text-muted" invisible="not fs_crew_last_checked">Last checked: <field name="fs_crew_last_checked" class="oe_inline"/></div>
                                 <div class="text-danger" invisible="not fs_crew_check_error"><field name="fs_crew_check_error" class="oe_inline"/></div>
                                 <div class="mt8" invisible="not fs_crew_notes"><field name="fs_crew_notes" readonly="1" nolabel="1"/></div>

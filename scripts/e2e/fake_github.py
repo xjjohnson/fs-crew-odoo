@@ -1,7 +1,7 @@
 """Pretends to be GitHub's release API for the end-to-end test. Serves files from ./release/."""
 import json, os, sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'release')
+ROOT = os.environ.get('FAKE_RELEASE_DIR') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'release')
 PORT = 9099
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass

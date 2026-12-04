@@ -28,7 +28,8 @@ from odoo.exceptions import AccessError, UserError
 
 _logger = logging.getLogger(__name__)
 
-ADDON = 'fs_crew'
+ADDON = 'fs_crew'  # the core module; every module of the family starts with this name
+PREFIX = 'fs_crew'
 REPO = 'xjjohnson/fs-crew-odoo'
 GITHUB_API = 'https://api.github.com'
 # Hosts a release may be downloaded from (GitHub's own).
@@ -121,11 +122,48 @@ class FsCrewUpdater(models.AbstractModel):
         return short_version(mod.latest_version or '')
 
     @api.model
+    def _family_modules(self):
+        """Installed modules of this family (core first), as ir.module.module records."""
+        mods = self.env['ir.module.module'].sudo().search([('state', '=', 'installed'), ('name', '=like', PREFIX + '%')])
+        return mods.sorted(key=lambda m: (m.name != ADDON, m.name))
+
+    @api.model
+    def _module_dir(self, name):
+        return os.path.join(os.path.dirname(self._addon_dir()), name)
+
+    @api.model
+    def _modules_needing_upgrade(self):
+        """Installed family modules whose files on disk are newer than what the database has."""
+        out = self.env['ir.module.module'].sudo()
+        for m in self._family_modules():
+            disk = _manifest_version_on_disk(self._module_dir(m.name))
+            db = short_version(m.latest_version or '')
+            if disk and db and _ver_tuple(disk) > _ver_tuple(db):
+                out |= m
+        return out
+
+    @api.model
+    def _modules_info(self):
+        """{name: version} of the installed family modules (what the database has)."""
+        return {m.name: short_version(m.latest_version or '') for m in self._family_modules()}
+
+    @api.model
+    def _modules_not_installed(self):
+        """Family modules whose folder is on disk but which are not installed here."""
+        parent = os.path.dirname(self._addon_dir())
+        try:
+            names = [n for n in os.listdir(parent) if n.startswith(PREFIX) and os.path.isfile(os.path.join(parent, n, '__manifest__.py'))]
+        except OSError:
+            return []
+        have = set(self._modules_info())
+        return sorted(n for n in names if n not in have)
+
+    @api.model
     def _state_name(self):
-        disk, running, db = self._disk_version(), self._running_version(), self._db_version()
+        disk, running = self._disk_version(), self._running_version()
         if disk and running and disk != running:
             return 'restart'
-        if disk and db and _ver_tuple(disk) > _ver_tuple(db):
+        if self._modules_needing_upgrade():
             return 'finish'
         latest = self._latest()
         if latest.get('version') and _ver_tuple(latest['version']) > _ver_tuple(running or '0'):
@@ -239,7 +277,8 @@ class FsCrewUpdater(models.AbstractModel):
     # --------------------------------------------------------------- the checks
     @api.model
     def _verify_package(self, zip_bytes, expected_sha, target_dir):
-        """Unpacks into target_dir and runs every check. Returns the new version. Raises UpdateError on any failure."""
+        """Unpacks into target_dir and runs every check on every module in the zip.
+        Returns the new version. Raises UpdateError on any failure."""
         got = hashlib.sha256(zip_bytes).hexdigest()
         if got != expected_sha.strip().lower():
             raise UpdateError(self.env._('The download does not match its checksum, so it was not used.'))
@@ -249,8 +288,8 @@ class FsCrewUpdater(models.AbstractModel):
             raise UpdateError(self.env._('The download is not a valid zip file.'))
         names = zf.namelist()
         tops = {n.split('/')[0] for n in names if n}
-        if tops != {ADDON}:
-            raise UpdateError(self.env._('The zip must contain a single folder named %s.', ADDON))
+        if ADDON not in tops or any(not t.startswith(PREFIX) for t in tops):
+            raise UpdateError(self.env._('The zip must contain the %s folder (and only folders starting with %s).', ADDON, PREFIX))
         for n in names:
             if n.startswith('/') or '..' in n.split('/') or '\\' in n:
                 raise UpdateError(self.env._('The zip contains an unsafe path (%s).', n))
@@ -258,49 +297,51 @@ class FsCrewUpdater(models.AbstractModel):
             raise UpdateError(self.env._('The zip unpacks larger than allowed.'))
         os.makedirs(target_dir, exist_ok=True)
         zf.extractall(target_dir)
-        new_dir = os.path.join(target_dir, ADDON)
-        mpath = os.path.join(new_dir, '__manifest__.py')
-        if not os.path.isfile(mpath) or not os.path.isfile(os.path.join(new_dir, '__init__.py')):
-            raise UpdateError(self.env._('The release is missing __manifest__.py or __init__.py.'))
-        try:
-            with open(mpath, encoding='utf-8') as f:
-                manifest = ast.literal_eval(f.read())
-        except Exception:  # noqa: BLE001
-            raise UpdateError(self.env._('The release manifest cannot be read.'))
-        for key in ('name', 'version', 'depends', 'license'):
-            if key not in manifest:
-                raise UpdateError(self.env._('The release manifest has no "%s".', key))
-        new_version = short_version(str(manifest['version']))
-        if not re.fullmatch(r'\d+\.\d+\.\d+', new_version):
-            raise UpdateError(self.env._('The release version "%s" is not like 1.2.3.', new_version))
+        installed = set(self.env['ir.module.module'].sudo().search([('state', '=', 'installed')]).mapped('name'))
+        versions = set()
+        for mod in sorted(tops):
+            new_dir = os.path.join(target_dir, mod)
+            mpath = os.path.join(new_dir, '__manifest__.py')
+            if not os.path.isfile(mpath) or not os.path.isfile(os.path.join(new_dir, '__init__.py')):
+                raise UpdateError(self.env._('%s is missing __manifest__.py or __init__.py.', mod))
+            try:
+                with open(mpath, encoding='utf-8') as f:
+                    manifest = ast.literal_eval(f.read())
+            except Exception:  # noqa: BLE001
+                raise UpdateError(self.env._('The manifest of %s cannot be read.', mod))
+            for key in ('name', 'version', 'depends', 'license'):
+                if key not in manifest:
+                    raise UpdateError(self.env._('The manifest of %s has no "%s".', mod, key))
+            version = short_version(str(manifest['version']))
+            if not re.fullmatch(r'\d+\.\d+\.\d+', version):
+                raise UpdateError(self.env._('The version of %s ("%s") is not like 1.2.3.', mod, version))
+            versions.add(version)
+            if not compileall.compile_dir(new_dir, quiet=2, force=True, legacy=False):
+                raise UpdateError(self.env._('A Python file in %s has a syntax error.', mod))
+            for root, dirs, files in os.walk(new_dir):
+                for d in list(dirs):
+                    if d == '__pycache__':
+                        shutil.rmtree(os.path.join(root, d), ignore_errors=True)
+                        dirs.remove(d)
+                for fn in files:
+                    if fn.endswith('.xml'):
+                        try:
+                            ElementTree.parse(os.path.join(root, fn))
+                        except ElementTree.ParseError as e:
+                            raise UpdateError(self.env._('%s is not well formed XML (%s).', fn, e))
+            for rel in list(manifest.get('data', [])) + list(manifest.get('demo', [])):
+                if not os.path.isfile(os.path.join(new_dir, rel)):
+                    raise UpdateError(self.env._('The manifest of %s lists %s but it is not in the release.', mod, rel))
+            # only modules installed here need their apps present; a new part that is not installed here is just copied
+            if mod in installed or mod == ADDON:
+                missing = [d for d in manifest['depends'] if d != 'base' and d not in installed and d not in tops]
+                if missing:
+                    raise UpdateError(self.env._('This version needs these Odoo apps installed first: %s.', ', '.join(missing)))
+        if len(versions) != 1:
+            raise UpdateError(self.env._('The modules in the release do not share one version (%s).', ', '.join(sorted(versions))))
+        new_version = versions.pop()
         if _ver_tuple(new_version) <= _ver_tuple(self._disk_version() or '0'):
             raise UpdateError(self.env._('Version %s is not newer than the one here (%s).', new_version, self._disk_version()))
-        # every Python file compiles
-        if not compileall.compile_dir(new_dir, quiet=2, force=True, legacy=False):
-            raise UpdateError(self.env._('A Python file in the release has a syntax error.'))
-        for root, _dirs, files in os.walk(new_dir):
-            for fn in files:
-                if fn.endswith('.pyc'):
-                    os.remove(os.path.join(root, fn))
-            for d in list(_dirs):
-                if d == '__pycache__':
-                    shutil.rmtree(os.path.join(root, d), ignore_errors=True)
-        # every XML file is well formed, and every data file the manifest names exists
-        for root, _dirs, files in os.walk(new_dir):
-            for fn in files:
-                if fn.endswith('.xml'):
-                    try:
-                        ElementTree.parse(os.path.join(root, fn))
-                    except ElementTree.ParseError as e:
-                        raise UpdateError(self.env._('%s is not well formed XML (%s).', fn, e))
-        for rel in list(manifest.get('data', [])) + list(manifest.get('demo', [])):
-            if not os.path.isfile(os.path.join(new_dir, rel)):
-                raise UpdateError(self.env._('The manifest lists %s but it is not in the release.', rel))
-        # the other add-ons it needs are installed
-        installed = set(self.env['ir.module.module'].sudo().search([('state', '=', 'installed')]).mapped('name'))
-        missing = [d for d in manifest['depends'] if d != 'base' and d not in installed]
-        if missing:
-            raise UpdateError(self.env._('This version needs these Odoo apps installed first: %s.', ', '.join(missing)))
         return new_version
 
     # ------------------------------------------------------------------ backup
@@ -349,20 +390,39 @@ class FsCrewUpdater(models.AbstractModel):
             new_version = self._verify_package(zip_bytes, m.group(0), staging)
             backup_note = self._try_backup()
             self._set_param(P_BACKUP, backup_note)
-            live = self._addon_dir()
-            previous = os.path.join(updates, 'previous')
-            shutil.rmtree(previous, ignore_errors=True)
-            os.makedirs(previous)
-            os.rename(live, os.path.join(previous, ADDON))
-            try:
-                os.rename(os.path.join(staging, ADDON), live)
-            except OSError:
-                os.rename(os.path.join(previous, ADDON), live)  # put the old one back
-                raise
+            self._swap_in(staging)
         finally:
             shutil.rmtree(staging, ignore_errors=True)
         _logger.info('FS Crew %s installed on disk; restart needed', new_version)
         return self.status()
+
+    @api.model
+    def _swap_in(self, staging):
+        """Moves every module's live folder to previous/ and puts the new one in its place.
+        If anything fails, everything already moved is put back."""
+        parent = os.path.dirname(self._addon_dir())
+        previous = os.path.join(self._updates_dir(), 'previous')
+        shutil.rmtree(previous, ignore_errors=True)
+        os.makedirs(previous)
+        mods = sorted(d for d in os.listdir(staging) if os.path.isdir(os.path.join(staging, d)))
+        mods.sort(key=lambda n: n != ADDON)  # core first
+        done = []  # (name, had_live)
+        try:
+            for name in mods:
+                live = os.path.join(parent, name)
+                had = os.path.isdir(live)
+                if had:
+                    os.rename(live, os.path.join(previous, name))
+                done.append((name, had))
+                os.rename(os.path.join(staging, name), live)
+        except OSError:
+            for name, had in reversed(done):
+                live = os.path.join(parent, name)
+                if os.path.isdir(live):
+                    shutil.rmtree(live, ignore_errors=True)
+                if had:
+                    os.rename(os.path.join(previous, name), live)
+            raise
 
     @api.model
     def rollback(self):
@@ -370,27 +430,39 @@ class FsCrewUpdater(models.AbstractModel):
         problem = self._writable_problem()
         if problem:
             raise UpdateError(self.env._('Cannot go back from here: %s', problem))
-        prev = os.path.join(self._updates_dir(), 'previous', ADDON)
-        if not os.path.isdir(prev):
+        previous = os.path.join(self._updates_dir(), 'previous')
+        if not os.path.isdir(os.path.join(previous, ADDON)):
             raise UpdateError(self.env._('There is no previous version kept.'))
-        live = self._addon_dir()
+        parent = os.path.dirname(self._addon_dir())
         hold = os.path.join(self._updates_dir(), 'swap')
         shutil.rmtree(hold, ignore_errors=True)
         os.makedirs(hold)
-        os.rename(live, os.path.join(hold, ADDON))
-        os.rename(prev, live)
-        os.rename(os.path.join(hold, ADDON), prev)  # so "go back" can be undone
+        for name in sorted(os.listdir(previous)):
+            live = os.path.join(parent, name)
+            if os.path.isdir(live):
+                os.rename(live, os.path.join(hold, name))
+            os.rename(os.path.join(previous, name), live)
+            if os.path.isdir(os.path.join(hold, name)):
+                os.rename(os.path.join(hold, name), os.path.join(previous, name))  # so "go back" can be undone
         shutil.rmtree(hold, ignore_errors=True)
         return self.status()
 
     @api.model
     def finish_update(self):
-        """After the restart: run Odoo's own module upgrade for this add-on."""
+        """After the restart: refresh the apps list, then run Odoo's own upgrade for every FS Crew module that needs it, core first."""
         self._require_admin()
         if self._state_name() != 'finish':
             raise UpdateError(self.env._('There is no update waiting to be finished.'))
-        mod = self.env['ir.module.module'].sudo().search([('name', '=', ADDON)], limit=1)
-        return mod.button_immediate_upgrade()
+        self.env['ir.module.module'].sudo().update_list()
+        mods = self._modules_needing_upgrade()
+        return mods.button_immediate_upgrade()
+
+    @api.model
+    def refresh_apps_list(self):
+        """So a new FS Crew part that arrived with an update shows up under Apps."""
+        self._require_admin()
+        self.env['ir.module.module'].sudo().update_list()
+        return self.status()
 
     # ------------------------------------------------------------------ status
     @api.model
@@ -404,6 +476,8 @@ class FsCrewUpdater(models.AbstractModel):
             'running': self._running_version(),
             'disk': self._disk_version(),
             'db': self._db_version(),
+            'modules': self._modules_info(),
+            'not_installed': self._modules_not_installed(),
             'latest': latest.get('version', ''),
             'notes': latest.get('notes', ''),
             'last_checked': self._param(P_CHECKED),

@@ -11,23 +11,27 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 
 REAL_ADDON = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO = os.path.dirname(REAL_ADDON)
+MODULES = [m for m in ('fs_crew', 'fs_crew_fieldservice') if os.path.isdir(os.path.join(REPO, m))]
+NEW = '9.9.0'  # a version newer than anything real
 
 
-def make_zip(version='0.2.0', mutate=None, top='fs_crew'):
-    """A release zip built from the real add-on folder, with the version changed."""
-    tmp = tempfile.mkdtemp()
-    dst = os.path.join(tmp, top)
-    shutil.copytree(REAL_ADDON, dst, ignore=shutil.ignore_patterns('__pycache__', 'tests'))
-    mpath = os.path.join(dst, '__manifest__.py')
-    with open(mpath, encoding='utf-8') as f:
-        txt = f.read()
+def make_zip(version=NEW, mutate=None, top='fs_crew'):
+    """A release zip built from the real module folders, with the version changed.
+    `mutate` gets the path of the core module folder inside the zip's staging area."""
     import re
-    txt = re.sub(r"'version': '[^']+'", "'version': '19.0.%s'" % version, txt)
-    txt = txt.replace("'fs_crew/static", "'fs_crew/static")
-    with open(mpath, 'w', encoding='utf-8') as f:
-        f.write(txt)
+    tmp = tempfile.mkdtemp()
+    for name in MODULES:
+        dst = os.path.join(tmp, top if name == 'fs_crew' else name)
+        shutil.copytree(os.path.join(REPO, name), dst, ignore=shutil.ignore_patterns('__pycache__', 'tests'))
+        mpath = os.path.join(dst, '__manifest__.py')
+        with open(mpath, encoding='utf-8') as f:
+            txt = f.read()
+        txt = re.sub(r"'version': '[^']+'", "'version': '19.0.%s'" % version, txt)
+        with open(mpath, 'w', encoding='utf-8') as f:
+            f.write(txt)
     if mutate:
-        mutate(dst)
+        mutate(os.path.join(tmp, top))
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, 'w') as z:
         for root, _d, files in os.walk(tmp):
@@ -47,7 +51,8 @@ class TestUpdater(TransactionCase):
         self.root = tempfile.mkdtemp()
         self.addons = os.path.join(self.root, 'addons')
         os.makedirs(self.addons)
-        shutil.copytree(REAL_ADDON, os.path.join(self.addons, 'fs_crew'), ignore=shutil.ignore_patterns('__pycache__'))
+        for name in MODULES:
+            shutil.copytree(os.path.join(REPO, name), os.path.join(self.addons, name), ignore=shutil.ignore_patterns('__pycache__'))
         self.addCleanup(shutil.rmtree, self.root, True)
         self.U = self.env['fs_crew.updater']
         patcher = mock.patch.object(type(self.U), '_addon_dir', lambda s: os.path.join(self.addons, 'fs_crew'))
@@ -58,7 +63,7 @@ class TestUpdater(TransactionCase):
         self.addCleanup(b.stop)
         self.running = self.U._running_version()
 
-    def serve(self, zbytes, version='0.2.0', sha=None):
+    def serve(self, zbytes, version=NEW, sha=None):
         sha = sha or hashlib.sha256(zbytes).hexdigest()
         self.U._set_param('fs_crew.latest', json.dumps({'version': version, 'notes': 'n', 'zip_url': 'zip', 'sha_url': 'sha'}))
 
@@ -85,10 +90,10 @@ class TestUpdater(TransactionCase):
         self.assertRefused(make_zip(), 'checksum', sha='0' * 64)
 
     def test_wrong_folder_name(self):
-        self.assertRefused(make_zip(top='other'), 'single folder')
+        self.assertRefused(make_zip(top='other'), 'fs_crew folder')
 
     def test_not_newer(self):
-        self.assertRefused(make_zip(version=self.running), 'not newer', version='9.9.9')
+        self.assertRefused(make_zip(version=self.running), 'not newer', version=NEW)
 
     def test_python_syntax_error(self):
         def m(d):
@@ -123,32 +128,63 @@ class TestUpdater(TransactionCase):
 
     # -- the happy path
     def test_update_swap_rollback(self):
-        self.serve(make_zip('0.2.0'))
+        self.serve(make_zip(NEW))
         self.assertEqual(self.U._state_name(), 'available')
         st = self.U.update_now()
-        self.assertEqual(self.disk_version(), '0.2.0')
+        self.assertEqual(self.disk_version(), NEW)
+        for name in MODULES:
+            with open(os.path.join(self.addons, name, '__manifest__.py')) as f:
+                self.assertIn('19.0.' + NEW, f.read(), name)
         self.assertEqual(st['state'], 'restart')
         self.assertTrue(st['can_rollback'])
         prev = os.path.join(self.U._updates_dir(), 'previous', 'fs_crew')
-        with open(os.path.join(prev, '__manifest__.py')) as f:
-            self.assertIn('19.0.' + self.running, f.read())
+        for name in MODULES:
+            with open(os.path.join(self.U._updates_dir(), 'previous', name, '__manifest__.py')) as f:
+                self.assertIn('19.0.' + self.running, f.read(), name)
         with self.assertRaises(UserError):
             self.U.update_now()  # already waiting for a restart
         st = self.U.rollback()
         self.assertEqual(self.disk_version(), self.running)
+        for name in MODULES:
+            with open(os.path.join(self.addons, name, '__manifest__.py')) as f:
+                self.assertIn('19.0.' + self.running, f.read(), name)
         self.assertEqual(st['state'], 'current' if not self.U._latest().get('version') else 'available')
         # the new one is kept so "go back" can be undone
         with open(os.path.join(prev, '__manifest__.py')) as f:
-            self.assertIn('19.0.0.2.0', f.read())
+            self.assertIn('19.0.' + NEW, f.read())
+
+    def test_new_part_is_copied_but_not_installed(self):
+        """An update may bring a module this server does not have installed (and whose apps it may lack)."""
+        def add(core):
+            new = os.path.join(os.path.dirname(core), 'fs_crew_extra')
+            os.makedirs(new)
+            open(os.path.join(new, '__init__.py'), 'w').close()
+            with open(os.path.join(new, '__manifest__.py'), 'w') as f:
+                f.write("{'name': 'Extra', 'version': '19.0.%s', 'depends': ['fs_crew', 'not_installed_here'], 'license': 'LGPL-3', 'data': []}" % NEW)
+        self.serve(make_zip(NEW, mutate=add))
+        self.U.update_now()
+        self.assertTrue(os.path.isfile(os.path.join(self.addons, 'fs_crew_extra', '__manifest__.py')))
+        self.assertIn('fs_crew_extra', self.U._modules_not_installed())
+        self.assertFalse(os.path.isdir(os.path.join(self.U._updates_dir(), 'previous', 'fs_crew_extra')))
+
+    def test_mixed_versions_refused(self):
+        def skew(core):
+            other = os.path.join(os.path.dirname(core), 'fs_crew_fieldservice', '__manifest__.py')
+            if os.path.exists(other):
+                s = open(other).read().replace('19.0.' + NEW, '19.0.8.8.8')
+                open(other, 'w').write(s)
+        if 'fs_crew_fieldservice' not in MODULES:
+            self.skipTest('needs the second module')
+        self.assertRefused(make_zip(NEW, mutate=skew), 'share one version')
 
     def test_failed_swap_puts_old_folder_back(self):
-        self.serve(make_zip('0.2.0'))
+        self.serve(make_zip(NEW))
         real_rename = os.rename
         calls = []
 
         def flaky(src, dst):
             calls.append((src, dst))
-            if src.endswith('staging/fs_crew'):
+            if src.endswith('staging/fs_crew_fieldservice') or src.endswith('staging/fs_crew'):
                 raise OSError('disk full')
             return real_rename(src, dst)
         with mock.patch('os.rename', flaky):
@@ -165,7 +201,7 @@ class TestUpdater(TransactionCase):
         self.assertEqual(U.banner_state()['state'], 'none')
 
     def test_self_update_switch(self):
-        self.serve(make_zip('0.2.0'))
+        self.serve(make_zip(NEW))
         self.U._set_param('fs_crew.self_update', '0')
         with self.assertRaises(UserError):
             self.U.update_now()

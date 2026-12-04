@@ -16,7 +16,7 @@ Install: see `docs/install.md`. Needs Odoo 19 Community. Field Service (OCA) is 
 
 ```
 python scripts/build_release.py        # builds dist/fs_crew-<version>.zip and .sha256
-odoo-bin -d test -i fs_crew --test-tags /fs_crew --stop-after-init
+odoo-bin -d test -i fs_crew --test-tags fs_crew --stop-after-init
 ```
 
 Releases: raise `version` in `fs_crew/__manifest__.py` and merge to `main`. The `Release` workflow sees there is no release for that version yet, builds the zip and checksum, and publishes `vX.Y.Z`.
