@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+- **Repeat-safe saves** (core, for both apps). A save sent with a request id is remembered for 30 days with its answer, so the offline queue resending after a lost reply gets the first answer back and nothing is done twice. `fs_crew.request.once.fs_crew_create_once(request_id, model, vals)` for FS Crew records, and an optional `request_id` on the new save calls. Administrators can see them under FS Crew > Requests already done. Feature `request_ids`.
+- **Odoo facts for the apps** (read only): `fs_crew.status.get_capabilities()` says which Odoo apps are installed, whether storage locations, lots and expiry are on, which key fields exist and the costing method of each product category. Nothing is changed. Feature `capabilities`.
+- **App settings** that helpers can save: FS Crew > App settings (Owners and administrators). Each key says who can see it and who can change it (by default everyone sees it and the Owner changes it). `fs_crew_settings()` and `fs_crew_save_setting(key, value)`. Feature `settings`.
+- **Give out roles from the phone:** `res.users.fs_crew_set_roles(user_id, keys)` (Owner or administrator) sets exactly the FS Crew roles and nothing else. Feature `set_roles`.
+- **Save maintenance plans from the phone:** `fs_crew_save_plan(values)` (Owner or administrator). Feature `save_plans`.
+
 ## 0.10.0
 - **Tech to truck.** OCA's Field Service Vehicles already has a real "Default Vehicle" on each Field Service worker (and fills it onto new jobs). The add-on now gives the app a read-only answer from it: `fsm.person.fs_crew_my_truck()` for the signed-in user and `fs_crew_truck_for_person(person_id)`, each `{id, name}` or False. The worker's Default Vehicle wins; failing that, the one truck that lists them as driver; never a guess between two. Set the Default Vehicle on the worker in Odoo. The status call lists `truck` only where Vehicles is installed.
 - CI also installs Field Service Vehicles so these tests run.

@@ -1,5 +1,5 @@
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 
 class FsCrewMaintenancePlan(models.Model):
@@ -39,8 +39,12 @@ class FsCrewMaintenancePlan(models.Model):
     @api.model
     def fs_crew_plans(self):
         """Plans for the phone app, with the same names its own plan screens use."""
+        return self._fs_crew_plan_rows(self.search([]))
+
+    @api.model
+    def _fs_crew_plan_rows(self, plans):
         out = []
-        for p in self.search([]):
+        for p in plans:
             out.append({
                 'id': p.id,
                 'name': p.name,
@@ -59,3 +63,52 @@ class FsCrewMaintenancePlan(models.Model):
                 'active': p.active,
             })
         return out
+
+    # App name -> field, for fs_crew_save_plan. `types` and `perks` are handled on their own.
+    _FS_CREW_PLAN_SAVE = {
+        'name': 'name', 'description': 'description', 'everyMonths': 'every_months', 'visitsPerYear': 'visits_per_year',
+        'daysAhead': 'days_ahead', 'termMonths': 'term_months', 'renews': 'renews', 'noticeDays': 'notice_days',
+        'audience': 'audience', 'sort': 'sequence', 'active': 'active',
+    }
+
+    @api.model
+    def fs_crew_save_plan(self, values, request_id=None):
+        """Creates or edits one plan from the app, with the same names fs_crew_plans() gives (`id` to edit, none to
+        create). Owners and administrators only; own company only. Returns the plan in the app's shape.
+        With a request id, a repeat of the same call returns the first answer and changes nothing."""
+        if request_id:
+            return self.env['fs_crew.request.once']._run_once(request_id, 'save_plan', lambda: self.fs_crew_save_plan(values))
+        user = self.env.user
+        if not (user.has_group('fs_crew.group_owner') or user.has_group('base.group_system')):
+            raise AccessError(self.env._('Only an Owner can change maintenance plans.'))
+        values = dict(values or {})
+        plan_id = values.pop('id', None)
+        allowed = set(self._FS_CREW_PLAN_SAVE) | {'priceCents', 'perks', 'types'}
+        unknown = sorted(set(values) - allowed)
+        if unknown:
+            raise UserError(self.env._('These plan details cannot be changed here: %s', ', '.join(unknown)))
+        vals = {field: values[key] for key, field in self._FS_CREW_PLAN_SAVE.items() if key in values}
+        if 'priceCents' in values:
+            vals['price'] = (int(values['priceCents'] or 0)) / 100.0
+        if 'perks' in values:
+            perks = values['perks'] or []
+            vals['perks'] = '\n'.join(str(x).strip() for x in perks if str(x).strip()) if isinstance(perks, (list, tuple)) else perks
+        if 'types' in values:
+            Tag = self.env['res.partner.category'].sudo()
+            tags = Tag
+            for name in values['types'] or []:
+                name = str(name).strip()
+                if name:
+                    tags |= Tag.search([('name', '=ilike', name)], limit=1) or Tag.create({'name': name})
+            vals['customer_type_ids'] = [(6, 0, tags.ids)]
+        Plan = self.sudo().with_context(active_test=False)
+        if plan_id:
+            plan = Plan.browse(int(plan_id)).exists()
+            if not plan or plan.company_id != self.env.company:
+                raise UserError(self.env._('This plan was not found.'))
+            plan.write(vals)
+        else:
+            if not vals.get('name'):
+                raise UserError(self.env._('A plan needs a name.'))
+            plan = Plan.create(dict(vals, company_id=self.env.company.id))
+        return self._fs_crew_plan_rows(plan)[0]

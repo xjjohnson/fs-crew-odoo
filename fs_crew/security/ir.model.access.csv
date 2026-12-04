@@ -30,3 +30,6 @@ access_checklist_maker_admin,fs_crew.checklist.maker admin,model_fs_crew_checkli
 access_checklist_rating_user,fs_crew.checklist.rating user,model_fs_crew_checklist_rating,base.group_user,1,0,0,0
 access_checklist_rating_owner,fs_crew.checklist.rating owner,model_fs_crew_checklist_rating,group_owner,1,1,0,0
 access_checklist_rating_admin,fs_crew.checklist.rating admin,model_fs_crew_checklist_rating,base.group_system,1,1,1,1
+access_request_once_admin,fs_crew.request.once admin,model_fs_crew_request_once,base.group_system,1,0,0,1
+access_app_setting_owner,fs_crew.app.setting owner,model_fs_crew_app_setting,group_owner,1,1,1,1
+access_app_setting_admin,fs_crew.app.setting admin,model_fs_crew_app_setting,base.group_system,1,1,1,1
