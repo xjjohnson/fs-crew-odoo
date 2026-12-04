@@ -6,13 +6,13 @@ Adds a real, unique "app id" to Field Service orders and equipment, and a safe
 "create once" call. Needs the OCA Field Service app. Part of the FS Crew family;
 the phone app works without it.
 """,
-    'version': '19.0.0.2.0',
+    'version': '19.0.0.3.0',
     'category': 'Services/Field Service',
     'author': 'FS Crew',
     'website': 'https://github.com/xjjohnson/fs-crew-odoo',
     'license': 'LGPL-3',
     'depends': ['fs_crew', 'fieldservice'],
-    'data': [],
+    'data': ['views/equipment_views.xml'],
     'installable': True,
     'application': False,
     'auto_install': False,

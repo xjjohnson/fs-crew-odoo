@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+- **Equipment warranty** (in `fs_crew_fieldservice`): real fields on equipment for warranty start, parts months, labor days, the two end dates (worked out, or set by hand) and where the warranty came from, with a section on the equipment form, and "Under warranty" and "Warranty ends in 30 days" filters. `fs_crew_warranties_ending(days)` lists what is ending, for reminders and reports. Nothing is written to existing equipment; old notes-based warranties stay as they are.
+- The status call lists `equipment_warranty` as a feature.
+
 ## 0.2.0
 - **App ids** (new module `fs_crew_fieldservice`, needs OCA Field Service): a real, unique `fs_crew_app_id` on Field Service orders and equipment, and `fs_crew_create_once(app_id, vals)` / `fs_crew_find(app_id)`. Sending the same thing twice, or two phones at once, never makes two records. Replaces the "App job <id>" text markers once the phone uses it.
 - The status call lists `app_ids` as a feature when the new module is installed.

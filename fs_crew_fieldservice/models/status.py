@@ -6,4 +6,4 @@ class FsCrewStatus(models.AbstractModel):
 
     @api.model
     def _features(self):
-        return super()._features() + ['app_ids']
+        return super()._features() + ['app_ids', 'equipment_warranty']
