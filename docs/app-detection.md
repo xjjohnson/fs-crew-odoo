@@ -21,5 +21,6 @@ All calls are Odoo `call_kw` calls made as the signed-in user. If Odoo answers "
 | `equipment_warranty` (same module) | fields `fs_crew_warranty_start`, `fs_crew_parts_months`, `fs_crew_labor_days`, `fs_crew_parts_end`, `fs_crew_labor_end`, `fs_crew_warranty_source`; `fsm.equipment.fs_crew_warranties_ending(days)` | |
 | `parts_requests` | `fs_crew.parts.request.fs_crew_create_once(app_id, {partner_id, needed_by, note}, [{name, qty}])` -> `{id, created}` | Status moved by the buyer in Odoo. |
 | `repair_offers` | `fs_crew.repair.offer.fs_crew_offer_once(job_ref, repair_ref, {name, where, partner_id, due_date, user_id})` | One per job repair. |
+| `push` | `fs_crew.push.device.fs_crew_register_device(token, platform, app)`; `fs_crew_unregister_device(token)` | Token is the phone's own Firebase (FCM) address from the app's own Firebase project. Register after sign-in, unregister on sign-out. Reminders arrive as a notification with data `{kind, model, id}`. |
 
 Older to-dos: an administrator can press FS Crew > Bring older records up to date (count shown first, nothing runs until pressed). The phone never bulk-writes old data.

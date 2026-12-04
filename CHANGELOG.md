@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0
+- **Push messages to phones (add-on side).** Each business uses its own Firebase project: an administrator pastes the Firebase key file once (Settings > FS Crew > Push messages). It is checked, saved where only administrators can reach it, and never shown again; nothing returns it, and "Remove the saved key" deletes it. Odoo then sends straight to Google (fixed addresses only, no relay).
+- Phones register their address after sign-in (`fs_crew.push.device.fs_crew_register_device(token, platform, app)`, `fs_crew_unregister_device(token)`). A phone that signs in as someone else moves to them; each person can remove only their own. Addresses Google says are dead are removed.
+- Reminders send a push to the person they are for. Sending never breaks the reminder if Google is down. "Send a test to my phone" button for administrators. Status lists `push`.
+- Off until switched on and a key is saved. The phone side comes with the phone PR.
+
 ## 0.7.0
 - **Bring older records up to date** (administrators only: FS Crew > Bring older records up to date). Shows how many older parts-request and repair-offer to-dos from the phone app it would turn into real records, and does nothing until the button is pressed (with a confirmation). The older to-dos are never changed or deleted, and pressing it again never makes doubles.
 

@@ -70,6 +70,7 @@ class FsCrewReminder(models.AbstractModel):
             record.sudo().activity_schedule('mail.mail_activity_data_todo', date_deadline=deadline or fields.Date.context_today(self),
                                             summary=summary, note=note, user_id=user.id)
             log.create({'kind': kind, 'res_model': record._name, 'res_id': record.id, 'key': key, 'company_id': company.id})
+        self.env['fs_crew.push'].notify_users(user, summary, note, {'kind': kind, 'model': record._name, 'id': record.id})
         return True
 
     @api.model

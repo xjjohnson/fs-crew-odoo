@@ -1,3 +1,5 @@
+import json
+
 from odoo import api, fields, models
 
 
@@ -47,6 +49,42 @@ class ResConfigSettings(models.TransientModel):
     fs_crew_skip_backup = fields.Boolean(
         string="Don't try an automatic database backup", help='Tick this if you keep your own backups.',
         config_parameter='fs_crew.skip_backup', groups='base.group_system')
+
+    # push (Firebase). The key is written once and never shown again.
+    fs_crew_push_on = fields.Boolean(string='Push messages to phones', config_parameter='fs_crew.push_on', groups='base.group_system')
+    fs_crew_fcm_key_new = fields.Text(string='Firebase key file', help='Paste the whole downloaded .json file here. It is saved and never shown again.', groups='base.group_system')
+    fs_crew_fcm_status = fields.Char(compute='_compute_fs_crew_push', groups='base.group_system')
+    fs_crew_push_devices = fields.Integer(compute='_compute_fs_crew_push', groups='base.group_system')
+
+    @api.depends_context('uid')
+    def _compute_fs_crew_push(self):
+        key = self.env['fs_crew.push']._key() if self.env.user.has_group('base.group_system') else None
+        count = self.env['fs_crew.push.device'].sudo().search_count([]) if key else 0
+        for r in self:
+            r.fs_crew_fcm_status = self.env._('Key saved for Firebase project %s.', key['project_id']) if key else self.env._('No key saved yet.')
+            r.fs_crew_push_devices = count
+
+    def set_values(self):
+        super().set_values()
+        if not self.env.user.has_group('base.group_system'):
+            return
+        Push = self.env['fs_crew.push']
+        text = (self.fs_crew_fcm_key_new or '').strip()
+        if text:
+            data = Push._check_key_text(text)
+            Push._params().set_param('fs_crew.fcm_service_account', json.dumps(data))
+            self.fs_crew_fcm_key_new = False
+
+    def action_fs_crew_push_test(self):
+        n = self.env['fs_crew.push'].send_test()
+        msg = self.env._('Sent to %s phone(s).', n) if n else self.env._('Nothing reached a phone. Check the key and that the app is signed in.')
+        return {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {'title': self.env._('Push test'), 'message': msg, 'type': 'success' if n else 'warning'}}
+
+    def action_fs_crew_push_remove_key(self):
+        if self.env.user.has_group('base.group_system'):
+            self.env['fs_crew.push']._params().set_param('fs_crew.fcm_service_account', False)
+            self.env['fs_crew.push']._params().set_param('fs_crew.push_on', False)
+        return self._fs_crew_reload()
 
     @api.depends_context('uid')
     def _compute_fs_crew(self):

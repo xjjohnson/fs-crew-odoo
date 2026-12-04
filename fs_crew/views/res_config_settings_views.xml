@@ -102,6 +102,19 @@
                             <field name="fs_crew_use_odoo_logo"/>
                         </setting>
                     </block>
+                    <block title="Push messages" name="fs_crew_push">
+                        <setting string="Push messages to phones" help="Reminders also show up as a message on the person's phone. Needs a Firebase project (Project settings > Service accounts > Generate new private key). Messages go from your Odoo straight to Google; nothing passes through anyone else.">
+                            <field name="fs_crew_push_on"/>
+                            <div class="content-group mt8">
+                                <div class="text-muted"><field name="fs_crew_fcm_status" class="oe_inline"/> <field name="fs_crew_push_devices" class="oe_inline"/> phone(s) registered.</div>
+                                <div class="row mt8"><label class="col-lg-3" string="Key file" for="fs_crew_fcm_key_new"/><field name="fs_crew_fcm_key_new" placeholder="Paste the downloaded .json here, then Save. It is not shown again."/></div>
+                                <div class="mt8">
+                                    <button name="action_fs_crew_push_test" type="object" string="Send a test to my phone" class="btn btn-link"/>
+                                    <button name="action_fs_crew_push_remove_key" type="object" string="Remove the saved key" class="btn btn-link" confirm="Remove the saved Firebase key and turn push off?"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
                     <block title="Nightly reminders" name="fs_crew_reminders">
                         <setting string="Make to-dos each night" help="Odoo makes the to-dos itself, even when nobody is logged in. Each one is made once. Nothing is texted or emailed to customers. Old invoices are not swept up: only ones that just reached the follow-up date.">
                             <field name="fs_crew_reminders_on"/>
