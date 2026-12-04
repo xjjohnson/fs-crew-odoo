@@ -17,6 +17,10 @@ class ResConfigSettings(models.TransientModel):
     fs_crew_payments_heading = fields.Char(related='company_id.fs_crew_payments_heading', readonly=False)
     fs_crew_customer_types = fields.Text(related='company_id.fs_crew_customer_types', readonly=False)
     fs_crew_use_odoo_logo = fields.Boolean(related='company_id.fs_crew_use_odoo_logo', readonly=False)
+    fs_crew_reminders_on = fields.Boolean(related='company_id.fs_crew_reminders_on', readonly=False)
+    fs_crew_followup_months = fields.Integer(related='company_id.fs_crew_followup_months', readonly=False)
+    fs_crew_warranty_notice_days = fields.Integer(related='company_id.fs_crew_warranty_notice_days', readonly=False)
+    fs_crew_reminder_user_id = fields.Many2one(related='company_id.fs_crew_reminder_user_id', readonly=False)
 
     # updater (read only, filled from the updater's status)
     fs_crew_state = fields.Char(compute='_compute_fs_crew')

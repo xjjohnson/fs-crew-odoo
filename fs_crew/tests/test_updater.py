@@ -261,3 +261,15 @@ class TestUpdater(TransactionCase):
         # several workers and no way to check: the page says so instead of promising
         with mock.patch.dict(cfg.options, {'workers': 2}), mock.patch.object(U, '_systemd_restart_policy', lambda s: None):
             self.assertEqual(self.U._restart_mode()[0], 'unsure')
+
+
+@tagged('post_install', '-at_install', 'fs_crew')
+class TestFriendlyErrors(TransactionCase):
+
+    def test_button_errors_are_plain_user_errors(self):
+        """The browser shows only a plain UserError as a short notice (a subclass is an Oops box)."""
+        from odoo.exceptions import UserError
+        self.env['ir.config_parameter'].sudo().set_param('fs_crew.self_update', '0')
+        with self.assertRaises(UserError) as cm:
+            self.env['fs_crew.updater'].update_now()
+        self.assertIs(type(cm.exception), UserError)

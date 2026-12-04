@@ -19,6 +19,16 @@ class ResCompany(models.Model):
     fs_crew_payments_heading = fields.Char('Ticket heading: payments')
     fs_crew_customer_types = fields.Text('Customer types', help='One per line, in order. Each is a tag on the customer in Odoo.')
     fs_crew_use_odoo_logo = fields.Boolean('Use the Odoo company logo in the app')
+    fs_crew_reminders_on = fields.Boolean('Nightly reminders', help='Odoo makes to-dos each night. Nothing is texted or emailed to customers.')
+    fs_crew_followup_months = fields.Integer('Follow up after (months)', default=0, help='A to-do to call the customer this many months after an invoice. 0 means none.')
+    fs_crew_warranty_notice_days = fields.Integer('Warranty notice (days)', default=30, help='A to-do this many days before a warranty ends. 0 means none.')
+    fs_crew_reminder_user_id = fields.Many2one('res.users', 'Reminders go to', help='Who gets the to-dos. Blank means the first Owner, then the Odoo administrator.')
+
+    @api.constrains('fs_crew_followup_months', 'fs_crew_warranty_notice_days')
+    def _check_reminder_numbers(self):
+        for c in self:
+            if c.fs_crew_followup_months < 0 or c.fs_crew_warranty_notice_days < 0:
+                raise ValidationError(self.env._('Reminder lengths cannot be negative.'))
 
     @api.constrains('fs_crew_review_url')
     def _check_review_url(self):
@@ -53,4 +63,7 @@ class ResCompany(models.Model):
             'paymentsHeading': c.fs_crew_payments_heading or '',
             'customerTypes': [t.strip() for t in (c.fs_crew_customer_types or '').splitlines() if t.strip()],
             'useOdooLogo': bool(c.fs_crew_use_odoo_logo),
+            'remindersOn': bool(c.fs_crew_reminders_on),
+            'followUpMonths': c.fs_crew_followup_months or 0,
+            'warrantyNoticeDays': c.fs_crew_warranty_notice_days or 0,
         }

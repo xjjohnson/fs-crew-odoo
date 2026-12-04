@@ -13,7 +13,7 @@ class FsCrewStatus(models.AbstractModel):
     @api.model
     def _features(self):
         """Feature names this install provides. Other FS Crew modules extend this list."""
-        return ['status', 'roles', 'business_settings', 'maintenance_plans']
+        return ['status', 'roles', 'business_settings', 'maintenance_plans', 'reminders']
 
     @api.model
     def get_status(self):

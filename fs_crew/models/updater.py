@@ -7,6 +7,7 @@ check on the downloaded release has passed.
 """
 import ast
 import compileall
+import functools
 import hashlib
 import io
 import json
@@ -49,6 +50,18 @@ P_SELF_UPDATE = 'fs_crew.self_update'  # '0' turns the Update button off (Apps s
 
 class UpdateError(UserError):
     """A plain-words reason; nothing was changed."""
+
+
+def _friendly(func):
+    """Odoo's browser shows only the plain UserError as a short notice; a subclass shows up as an
+    "Oops! Odoo Server Error" box. So the buttons turn our own errors back into a plain UserError."""
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        try:
+            return func(*args, **kwargs)
+        except UpdateError as e:
+            raise UserError(e.args[0] if e.args else str(e)) from None
+    return wrapper
 
 
 def _ver_tuple(v):
@@ -381,6 +394,7 @@ class FsCrewUpdater(models.AbstractModel):
 
     # -------------------------------------------------------------------- swap
     @api.model
+    @_friendly
     def update_now(self):
         self._require_admin()
         if not self._self_update_enabled():
@@ -444,6 +458,7 @@ class FsCrewUpdater(models.AbstractModel):
             raise
 
     @api.model
+    @_friendly
     def rollback(self):
         self._require_admin()
         problem = self._writable_problem()
@@ -467,6 +482,7 @@ class FsCrewUpdater(models.AbstractModel):
         return self.status()
 
     @api.model
+    @_friendly
     def finish_update(self):
         """After the restart: refresh the apps list, then run Odoo's own upgrade for every FS Crew module that needs it, core first."""
         self._require_admin()
@@ -521,6 +537,7 @@ class FsCrewUpdater(models.AbstractModel):
             os.kill(os.getppid(), signal.SIGTERM)  # a worker's parent is the master: it stops cleanly, the supervisor starts it again
 
     @api.model
+    @_friendly
     def restart_odoo(self):
         """Restarts Odoo a moment after this call returns, so the page gets its answer first."""
         self._require_admin()
@@ -532,6 +549,7 @@ class FsCrewUpdater(models.AbstractModel):
         return {'restarting': True, 'mode': mode, 'note': note}
 
     @api.model
+    @_friendly
     def refresh_apps_list(self):
         """So a new FS Crew part that arrived with an update shows up under Apps."""
         self._require_admin()
