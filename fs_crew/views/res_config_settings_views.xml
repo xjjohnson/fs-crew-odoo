@@ -52,6 +52,9 @@
                                 </div>
                             </div>
                         </setting>
+                        <setting string="Automatic backup" help="Before an update Odoo tries to save a copy of the database on the server. Tick this if you keep your own backups and do not want it to try.">
+                            <field name="fs_crew_skip_backup"/>
+                        </setting>
                         <setting string="GitHub access key" help="Only needed while the FS Crew repository is private. Use a read-only key.">
                             <field name="fs_crew_github_token" password="True"/>
                         </setting>

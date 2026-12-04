@@ -45,6 +45,7 @@ P_CHECKED = 'fs_crew.last_checked'
 P_ERROR = 'fs_crew.check_error'
 P_TOKEN = 'fs_crew.github_token'
 P_BACKUP = 'fs_crew.last_backup'
+P_SKIP_BACKUP = 'fs_crew.skip_backup'  # set when the owner keeps their own backups
 P_SELF_UPDATE = 'fs_crew.self_update'  # '0' turns the Update button off (Apps store build)
 
 
@@ -403,12 +404,14 @@ class FsCrewUpdater(models.AbstractModel):
     # ------------------------------------------------------------------ backup
     @api.model
     def _try_backup(self):
-        """Odoo's own database backup into the server's data folder. Returns a plain sentence.
-        Odoo refuses its backup when database tools are switched off (list_db = False, a normal hardening
-        setting for a server on the internet). That setting is left alone; the notice says what to do instead."""
+        """Odoo's own database backup into the server's data folder. Returns a short, calm sentence.
+        Skipped when the owner ticked "don't try", and when Odoo's database tools are switched off
+        (list_db = False, a normal hardening setting that is left alone)."""
+        quiet = 'No automatic backup made. Make sure your own backup is current.'
+        if self._param(P_SKIP_BACKUP) not in ('', '0', 'False', False):
+            return quiet
         if not odoo.tools.config['list_db']:
-            return ('No automatic database backup: Odoo\'s database tools are switched off on this server, which is a good '
-                    'security setting and was left alone. Before updating, take your own backup, for example a Proxmox snapshot of the container.')
+            return quiet
         try:
             from odoo.service import db as service_db
             dest_dir = os.path.join(odoo.tools.config['data_dir'], 'fs_crew_backups')
@@ -419,7 +422,7 @@ class FsCrewUpdater(models.AbstractModel):
             return 'Database backup saved: %s' % dest
         except Exception as e:  # noqa: BLE001
             _logger.warning('FS Crew backup not made: %s', e)
-            return 'No database backup was made (%s). Take your usual backup first.' % e
+            return quiet
 
     # -------------------------------------------------------------------- swap
     @api.model

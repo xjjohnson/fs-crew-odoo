@@ -309,15 +309,25 @@ class TestFriendlyErrors(TransactionCase):
 @tagged('post_install', '-at_install', 'fs_crew')
 class TestBackupNote(TransactionCase):
 
-    def test_database_tools_off_gives_plain_advice_and_is_not_changed(self):
+    def test_database_tools_off_is_quiet_and_not_changed(self):
         import odoo
         U = self.env['fs_crew.updater']
         old = odoo.tools.config['list_db']
         try:
             odoo.tools.config['list_db'] = False
             note = U._try_backup()
-            self.assertIn('Proxmox snapshot', note)
-            self.assertNotIn('Access Denied', note)
+            self.assertEqual(note, 'No automatic backup made. Make sure your own backup is current.')
             self.assertFalse(odoo.tools.config['list_db'])
         finally:
             odoo.tools.config['list_db'] = old
+
+    def test_skip_setting_means_no_attempt(self):
+        U = self.env['fs_crew.updater']
+        self.env['ir.config_parameter'].sudo().set_param('fs_crew.skip_backup', 'True')
+        with mock.patch('odoo.service.db.dump_db') as dump:
+            note = U._try_backup()
+        dump.assert_not_called()
+        self.assertIn('own backup', note)
+
+    def test_setting_is_off_by_default(self):
+        self.assertFalse(self.env['ir.config_parameter'].sudo().get_param('fs_crew.skip_backup'))

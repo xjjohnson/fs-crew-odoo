@@ -4,7 +4,7 @@
 - **Restart now finishes the upgrade by itself.** After a restart the "Restarting Odoo" page runs the Finish update step once Odoo is back, so new files never run on the old database (that gap made Settings show an Internal Server Error after 0.4.0). Settings > FS Crew > Finish update still works as before.
 - **Ownership is checked for every FS Crew folder** before an update, not only `fs_crew`. A folder Odoo cannot move (for example copied in by hand as root) stops the update with a plain notice and the exact `chown` line.
 - If a swap still fails partway, everything already moved is put back and the notice says nothing was changed.
-- The backup note is plain when Odoo's database tools are switched off (it used to say "Access Denied"): it tells you to take your own backup, such as a Proxmox snapshot. The setting itself is never touched.
+- The backup note is now one calm line ("No automatic backup made. Make sure your own backup is current.") whenever Odoo's own backup is not available, and a new setting, Settings > FS Crew > Automatic backup, stops the updater trying at all. Odoo's database-tools setting is never touched.
 - Docs: by-hand install notes cover ownership of new folders, and a "page shows an error after an update" recovery section.
 
 ## 0.4.0
