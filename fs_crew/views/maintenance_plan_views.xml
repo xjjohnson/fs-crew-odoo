@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fs_crew_maintenance_plan_form" model="ir.ui.view">
+        <field name="name">fs_crew.maintenance.plan.form</field>
+        <field name="model">fs_crew.maintenance.plan</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="active" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="price"/>
+                            <field name="audience"/>
+                            <field name="customer_type_ids" widget="many2many_tags"/>
+                        </group>
+                        <group>
+                            <field name="every_months"/>
+                            <field name="visits_per_year"/>
+                            <field name="days_ahead"/>
+                            <field name="term_months"/>
+                            <field name="renews"/>
+                            <field name="notice_days"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description"/>
+                        <field name="perks"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="fs_crew_maintenance_plan_list" model="ir.ui.view">
+        <field name="name">fs_crew.maintenance.plan.list</field>
+        <field name="model">fs_crew.maintenance.plan</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="every_months"/>
+                <field name="visits_per_year"/>
+                <field name="term_months"/>
+                <field name="price"/>
+                <field name="audience"/>
+            </list>
+        </field>
+    </record>
+    <record id="fs_crew_maintenance_plan_action" model="ir.actions.act_window">
+        <field name="name">Maintenance plans</field>
+        <field name="res_model">fs_crew.maintenance.plan</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_fs_crew_plans" name="Maintenance plans" parent="base.menu_users"
+              action="fs_crew_maintenance_plan_action" sequence="50" groups="base.group_system,group_owner"/>
+</odoo>
