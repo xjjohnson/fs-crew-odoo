@@ -188,9 +188,40 @@ class TestUpdater(TransactionCase):
                 raise OSError('disk full')
             return real_rename(src, dst)
         with mock.patch('os.rename', flaky):
-            with self.assertRaises(OSError):
+            with self.assertRaises(UserError) as cm:
                 self.U.update_now()
+        self.assertIn('Nothing was changed', str(cm.exception))
         self.assertEqual(self.disk_version(), self.running)
+
+    def test_failure_on_second_folder_restores_the_first(self):
+        if 'fs_crew_fieldservice' not in MODULES:
+            self.skipTest('needs the second module')
+        live2 = os.path.join(self.addons, 'fs_crew_fieldservice')
+        os.makedirs(live2, exist_ok=True)
+        open(os.path.join(live2, 'marker.txt'), 'w').write('old')
+        self.serve(make_zip(NEW))
+        real_rename = os.rename
+
+        def deny(src, dst):
+            if src == live2:
+                raise PermissionError(13, 'Permission denied')
+            return real_rename(src, dst)
+        with mock.patch('os.rename', deny):
+            with self.assertRaises(UserError) as cm:
+                self.U.update_now()
+        self.assertIn('chown', str(cm.exception))
+        self.assertEqual(self.disk_version(), self.running)
+        self.assertTrue(os.path.isfile(os.path.join(live2, 'marker.txt')))
+        self.assertFalse(os.path.isdir(os.path.join(self.U._updates_dir(), 'staging')))
+
+    def test_a_folder_odoo_cannot_write_is_caught_first(self):
+        live2 = os.path.join(self.addons, 'fs_crew_fieldservice')
+        os.makedirs(live2, exist_ok=True)
+        real_access = os.access
+        with mock.patch('os.access', lambda p, m, *a, **k: False if str(p).startswith(live2) else real_access(p, m, *a, **k)):
+            problem = self.U._writable_problem()
+        self.assertIn('fs_crew_fieldservice', problem)
+        self.assertIn('chown', problem)
 
     def test_only_admins(self):
         user = self.env['res.users'].create({'name': 'P', 'login': 'p@example.com', 'group_ids': [(6, 0, [self.env.ref('base.group_user').id])]})

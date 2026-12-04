@@ -206,7 +206,31 @@ class FsCrewUpdater(models.AbstractModel):
             os.rmdir(probe)
         except OSError:
             return 'Odoo is not allowed to write in the folder that holds fs_crew (%s).' % parent
+        locked = self._locked_folders(parent)
+        if locked:
+            return ('Odoo is not allowed to change %s (not owned by the Odoo user, for example copied in by hand as root). '
+                    'Run this on the server, then try again: %s' % (', '.join(locked[:3]), self._fix_line()))
         return None
+
+    @api.model
+    def _locked_folders(self, parent):
+        """FS Crew folders (fs_crew, fs_crew_*) beside the add-on, or anything inside them, that Odoo cannot
+        move. Moving a folder needs write access to the folder itself, so a root-owned copy blocks the swap."""
+        bad = []
+        try:
+            names = sorted(n for n in os.listdir(parent) if n == ADDON or n.startswith(ADDON + '_'))
+        except OSError:
+            return bad
+        for name in names:
+            top = os.path.join(parent, name)
+            if not os.path.isdir(top):
+                continue
+            for root, dirs, _files in os.walk(top):
+                dirs[:] = [d for d in dirs if d != '__pycache__']
+                if not os.access(root, os.W_OK | os.X_OK):
+                    bad.append(name)
+                    break
+        return bad
 
     @api.model
     def _systemd_unit(self):
@@ -448,14 +472,18 @@ class FsCrewUpdater(models.AbstractModel):
                     os.rename(live, os.path.join(previous, name))
                 done.append((name, had))
                 os.rename(os.path.join(staging, name), live)
-        except OSError:
+        except OSError as e:
             for name, had in reversed(done):
                 live = os.path.join(parent, name)
                 if os.path.isdir(live):
                     shutil.rmtree(live, ignore_errors=True)
                 if had:
                     os.rename(os.path.join(previous, name), live)
-            raise
+            _logger.warning('FS Crew update swap failed (%s); everything was put back', e)
+            raise UpdateError(self.env._(
+                'Odoo could not swap the folders (%(err)s). Nothing was changed: your current version is still in place. '
+                'Most likely a folder is owned by another user. Run this on the server, then try again: %(fix)s',
+                err=e, fix=self._fix_line())) from e
 
     @api.model
     @_friendly
