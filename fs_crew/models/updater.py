@@ -403,7 +403,12 @@ class FsCrewUpdater(models.AbstractModel):
     # ------------------------------------------------------------------ backup
     @api.model
     def _try_backup(self):
-        """Odoo's own database backup into the server's data folder. Returns a plain sentence."""
+        """Odoo's own database backup into the server's data folder. Returns a plain sentence.
+        Odoo refuses its backup when database tools are switched off (list_db = False, a normal hardening
+        setting for a server on the internet). That setting is left alone; the notice says what to do instead."""
+        if not odoo.tools.config['list_db']:
+            return ('No automatic database backup: Odoo\'s database tools are switched off on this server, which is a good '
+                    'security setting and was left alone. Before updating, take your own backup, for example a Proxmox snapshot of the container.')
         try:
             from odoo.service import db as service_db
             dest_dir = os.path.join(odoo.tools.config['data_dir'], 'fs_crew_backups')

@@ -304,3 +304,20 @@ class TestFriendlyErrors(TransactionCase):
         with self.assertRaises(UserError) as cm:
             self.env['fs_crew.updater'].update_now()
         self.assertIs(type(cm.exception), UserError)
+
+
+@tagged('post_install', '-at_install', 'fs_crew')
+class TestBackupNote(TransactionCase):
+
+    def test_database_tools_off_gives_plain_advice_and_is_not_changed(self):
+        import odoo
+        U = self.env['fs_crew.updater']
+        old = odoo.tools.config['list_db']
+        try:
+            odoo.tools.config['list_db'] = False
+            note = U._try_backup()
+            self.assertIn('Proxmox snapshot', note)
+            self.assertNotIn('Access Denied', note)
+            self.assertFalse(odoo.tools.config['list_db'])
+        finally:
+            odoo.tools.config['list_db'] = old
