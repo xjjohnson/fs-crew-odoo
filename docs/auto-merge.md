@@ -1,11 +1,17 @@
 # Auto-merge
 
-The **Tests** workflow merges a pull request itself once the tests pass, unless the pull request raises the version in `fs_crew/__manifest__.py`. A version bump publishes a release the updater can install on a real server, so it waits for a manual merge.
+A pull request merges by itself once the **odoo** check (the tests) is green, unless it raises the version in `fs_crew/__manifest__.py`. A version bump publishes a release the updater can install on a real server, so it waits for a manual merge.
 
-This does **not** use GitHub's own "auto-merge" setting or branch protection, which a free private repository does not offer. The workflow's last job (`merge`) runs only after the test job succeeds and merges with GitHub's built-in token (no secret). It merges only the exact commit that was tested.
+The `Auto-merge` workflow turns on GitHub's own auto-merge for each eligible pull request. GitHub itself then waits for the required check, so a pull request cannot merge before the tests pass. No secret is needed.
 
-Settings: none needed, as long as GitHub Actions is turned on for the repository. If a merge ever fails with a permissions message, check Settings > Actions > General > Workflow permissions.
+## Two settings, switched on once in GitHub
 
-Not covered: a pull request that does not run the tests (for example a draft) is never merged by this. Merges made by the built-in token do not start other workflows, which is fine because a merge without a version bump publishes nothing.
+1. **Allow auto-merge.** Repository **Settings > General**, scroll to **Pull Requests**, tick **Allow auto-merge**.
+2. **Require the check on `main`.** Repository **Settings > Rules > Rulesets > New ruleset > New branch ruleset**.
+   - Name: `main needs tests`. Enforcement status: **Active**.
+   - Target branches: **Add target > Include default branch**.
+   - Tick **Require status checks to pass**, press **Add checks**, choose **odoo**. (If it is not in the list yet, type `odoo` and add it; a pull request has to have run it once.)
+   - Leave **Require a pull request before merging** on. Do not add required reviews, or a lone maintainer could not merge.
+   - Create.
 
-Options if you want GitHub's native auto-merge instead: make the repository public, or move to a paid GitHub plan.
+Without step 2 GitHub refuses to turn auto-merge on (nothing to wait for), so nothing merges early. Version-bump pull requests are never given auto-merge.
