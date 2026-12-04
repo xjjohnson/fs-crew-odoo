@@ -5,6 +5,9 @@
         <field name="model">fs_crew.business.settings</field>
         <field name="arch" type="xml">
             <form string="Business settings" create="false" delete="false">
+                <header>
+                    <button string="Save" name="action_save" type="object" class="btn-primary" data-hotkey="s"/>
+                </header>
                 <sheet>
                     <group string="Payment handles (shown to customers; no card payments)">
                         <field name="cashtag"/><field name="venmo"/><field name="zelle"/><field name="review_url"/>
@@ -22,10 +25,6 @@
                         <field name="warranty_notice_days" invisible="not reminders_on"/>
                     </group>
                 </sheet>
-                <footer>
-                    <button string="Save" name="action_save" type="object" class="btn-primary" data-hotkey="s"/>
-                    <button string="Discard" special="cancel" data-hotkey="x"/>
-                </footer>
             </form>
         </field>
     </record>
@@ -34,10 +33,10 @@
         <field name="name">Business settings</field>
         <field name="res_model">fs_crew.business.settings</field>
         <field name="view_mode">form</field>
-        <field name="target">new</field>
+        <field name="target">current</field>
     </record>
 
     <menuitem id="menu_fs_crew_root" name="FS Crew" sequence="90"/>
     <menuitem id="menu_fs_crew_business_settings" name="Business settings" parent="menu_fs_crew_root" groups="fs_crew.group_owner,base.group_system"
-              action="action_fs_crew_business_settings" sequence="10"/>
+              action="action_fs_crew_business_settings" sequence="60"/>
 </odoo>

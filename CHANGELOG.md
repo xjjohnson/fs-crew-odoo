@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.11.1
+- **FS Crew tile no longer stuck on Business settings.** Business settings is now the last entry and opens as a full page, so the tile opens a list and the other entries can be reached on a phone.
+
 ## 0.11.0
 - **One-call actions for the food app** (FS Crew Food), each one all-or-nothing and never done twice (a request id is required): receive and bill (receive, make and post the vendor bill, pay it), deliver and pay (finish the delivery, invoice, pay), apply a count, move stock, save a photo. Odoo works out prices, taxes and amounts.
 - **Summary numbers for the food app** (read only): today, badge counts, shopping list for planned batches, recall trace for a batch number, sales report, margin report (Owner only).
