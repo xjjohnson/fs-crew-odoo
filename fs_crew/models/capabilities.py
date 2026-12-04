@@ -16,7 +16,7 @@ KEY_FIELDS = {
     'stock.lot': ['expiration_date', 'use_date', 'removal_date', 'alert_date', 'product_qty'],
     'stock.quant': ['inventory_quantity', 'inventory_quantity_set', 'inventory_diff_quantity', 'lot_id', 'location_id'],
     'stock.move.line': ['lot_id', 'lot_name', 'expiration_date', 'quantity', 'picked'],
-    'mrp.production': ['lot_producing_id', 'product_qty', 'qty_producing', 'date_start', 'bom_id'],
+    'mrp.production': ['lot_producing_id', 'lot_producing_ids', 'product_qty', 'qty_producing', 'date_start', 'bom_id'],
     'mrp.bom': ['product_qty', 'bom_line_ids', 'type'],
     'sale.order': ['commitment_date', 'carrier_id', 'pickup_location_data', 'origin', 'client_order_ref'],
     'purchase.order': ['date_planned', 'origin', 'partner_ref'],

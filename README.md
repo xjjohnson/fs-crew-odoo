@@ -6,6 +6,7 @@ The release holds these modules (all share one version number):
 
 - `fs_crew` (core, below)
 - `fs_crew_fieldservice`: unique app ids on Field Service orders and equipment, with a safe "create once" call (needs OCA Field Service)
+- `fs_crew_food`: the food business part (food business Odoo only; needs Manufacturing, Sales, Purchase, Inventory and Invoicing): real records for batches, deliveries, feedback and kitchen logs, food roles, one-call actions and summary numbers. Install it from Apps on the food Odoo only.
 
 The core module contains:
 

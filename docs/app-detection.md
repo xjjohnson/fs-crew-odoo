@@ -47,5 +47,15 @@ Saves that make a log record use `fs_crew.request.once.fs_crew_create_once(reque
 | `food_shelf_checks` | create `fs_crew.food.shelf.check` `{product_id, lot_id, result: good/off, notes}` | |
 | `food_test_batches` | create `fs_crew.food.test.batch` `{bom_id, product_tmpl_id, result: good/adjust/failed, notes}` | |
 | `food_checklist_template` | `fs_crew.food.checklist.step.food_checklist_template(product_tmpl_id=None)` -> `[{id, name}]` | Empty list: keep the built-in steps. Steps can be limited to some products. |
+| `food_receive_and_bill` | `fs_crew.food.actions.food_receive_and_bill(purchase_order_id, lines, journal_id=None, date=None, request_id)` | `lines`: `[{product_id, qty, lot?, use_by?}]`. Receives (rest waits as a backorder), makes and posts the vendor bill from what arrived, pays it from the cash/bank journal if given. -> `{pickingIds, bill: {id, name, state, amountTotal, paymentState}, paymentIds}`. All or nothing. |
+| `food_deliver_and_pay` | `fs_crew.food.actions.food_deliver_and_pay(sale_order_id, journal_id=None, date=None, picked_up=False, request_id)` | Finishes the delivery, marks it delivered, makes and posts the invoice (Odoo's prices and taxes), pays it if a journal is given. -> `{delivered, invoice, paymentIds}`. |
+| `food_apply_count` | `fs_crew.food.actions.food_apply_count(quant_id, counted, request_id)` | Sets and applies the count. -> `{id, quantity}`. |
+| `food_move_stock` | `fs_crew.food.actions.food_move_stock(product_id, qty, from_location_id, to_location_id, lot_id=None, request_id)` | One finished internal transfer. -> `{pickingId}`. |
+| `food_set_photo` | `fs_crew.food.actions.food_set_photo(model, id, name, base64, request_id)` | Main picture where the record has one (products, contacts), else an attachment. Products, contacts, batches, recipes, lots, orders, bills and food records only. |
+| `food_today_summary`, `food_badge_counts` | `fs_crew.food.reports.food_today_summary(day=None)`, `food_badge_counts()` | Badges: `{batchesOpen, toPack, toDeliver, unpaidInvoices, toReceive, kitchenCheckToday}`. Today adds `batches`, `ordersDue`, `deliveredToday`, `owed`, `currency`. |
+| `food_shopping_list` | `fs_crew.food.reports.food_shopping_list(days=7)` | Needs of batches planned in that many days against on hand and on the way, by first vendor: `{days, batchCount, suppliers: [{supplierId, supplier, items: [{productId, name, unit, needed, onHand, incoming, toBuy, minQty}]}]}`. |
+| `food_recall_trace` | `fs_crew.food.reports.food_recall_trace(lot)` (id or batch number) | `{lot, madeIn, ingredientLots, usedIn, madeInto, soldTo}`. |
+| `food_sales_report` | `fs_crew.food.reports.food_sales_report(from, to)` | Posted customer invoices and credit notes plus POS sales not invoiced, before tax: `{total, byProduct, byDay}`. |
+| `food_margin_report` | `fs_crew.food.reports.food_margin_report(from, to)` | Owner only (`can.seeMargin`). Cost is Odoo's product cost now. |
 
 Older to-dos: an administrator can press FS Crew > Bring older records up to date (count shown first, nothing runs until pressed). The phone never bulk-writes old data.

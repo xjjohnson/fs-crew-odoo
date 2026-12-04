@@ -17,7 +17,7 @@ FOOD_ROLE_LINKS = {
     'fs_crew_food.group_food_inventory': ['stock.group_stock_user', 'purchase.group_purchase_user'],
     'fs_crew_food.group_food_sales': ['sales_team.group_sale_salesman', 'account.group_account_invoice', 'point_of_sale.group_pos_user'],
     'fs_crew_food.group_food_shipping': ['stock.group_stock_user'],
-    'fs_crew.group_owner': ['mrp.group_mrp_manager', 'stock.group_stock_manager', 'purchase.group_purchase_manager',
+    'fs_crew.group_owner': ['product.group_product_manager', 'mrp.group_mrp_manager', 'stock.group_stock_manager', 'purchase.group_purchase_manager',
                             'sales_team.group_sale_manager', 'account.group_account_invoice', 'point_of_sale.group_pos_manager'],
 }
 
