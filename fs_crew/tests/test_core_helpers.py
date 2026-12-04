@@ -39,11 +39,11 @@ class TestCoreHelpers(TransactionCase):
 
     def test_create_once_repeats_do_nothing_and_rights_still_apply(self):
         R = self.env['fs_crew.request.once'].with_user(self.office)
-        a = R.fs_crew_create_once('r-3', 'res.partner.category', {'name': 'Gold'})
-        b = R.fs_crew_create_once('r-3', 'res.partner.category', {'name': 'Gold'})
+        a = R.fs_crew_create_once('r-3', 'res.partner', {'name': 'Gold Co'})
+        b = R.fs_crew_create_once('r-3', 'res.partner', {'name': 'Gold Co'})
         self.assertTrue(a['created'])
         self.assertEqual(b, {'id': a['id'], 'created': False})
-        self.assertEqual(self.env['res.partner.category'].search_count([('name', '=', 'Gold')]), 1)
+        self.assertEqual(self.env['res.partner'].search_count([('name', '=', 'Gold Co')]), 1)
         with self.assertRaises(AccessError):  # a plain role cannot make what Odoo does not let it make
             R.fs_crew_create_once('r-5', 'res.users', {'name': 'x', 'login': 'x@example.com'})
         with self.assertRaises(UserError):
