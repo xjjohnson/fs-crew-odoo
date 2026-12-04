@@ -107,14 +107,15 @@ class TestCoreHelpers(TransactionCase):
         S.create({'key': 'food.secret', 'owner_only': True, 'value': 'x'})
         S.create({'key': 'food.office_only', 'read_group_ids': [(6, 0, [self.env.ref('fs_crew.group_office').id])], 'value': 'o'})
         tech = S.with_user(self.tech)
-        self.assertEqual(tech.fs_crew_settings(), {'food.market_days': None})
+        mine = lambda d: {k: v for k, v in d.items() if k in ('food.market_days', 'food.secret', 'food.office_only')}
+        self.assertEqual(mine(tech.fs_crew_settings()), {'food.market_days': None})
         with self.assertRaises(AccessError):
             tech.fs_crew_save_setting('food.market_days', 'Sat')
         with self.assertRaises(AccessError):
             tech.fs_crew_save_setting('food.new', 'x')
         office = S.with_user(self.office)
         self.assertEqual(office.fs_crew_save_setting('food.market_days', 'Sat'), {'key': 'food.market_days', 'value': 'Sat'})
-        self.assertEqual(office.fs_crew_settings(), {'food.market_days': 'Sat', 'food.office_only': 'o'})
+        self.assertEqual(mine(office.fs_crew_settings()), {'food.market_days': 'Sat', 'food.office_only': 'o'})
         # the company copy keeps the rules, the template stays empty
         self.assertEqual(S.search_count([('key', '=', 'food.market_days')]), 2)
         owner = S.with_user(self.owner)

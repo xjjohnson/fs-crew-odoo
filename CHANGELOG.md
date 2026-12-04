@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **New part: FS Crew Food** (`fs_crew_food`), for the food business's Odoo only (needs Manufacturing, Sales, Purchase, Inventory and Invoicing; install it from Apps). The garage Odoo is not affected. Nothing old is copied or changed: the food app's older notes and surveys stay where they are.
+  - Real records instead of tagged notes: batch steps ticked (who, when), Delivered on a sale order (also finishes the Odoo delivery so stock leaves), order feedback (stars and a comment), recipe changes, event notes.
+  - Kitchen logs as real records with lists and graphs (FS Crew > Food): kitchen checks, tastings, shelf-life checks, test batches; and the batch checklist owned by the add-on. An optional to-do for the Owner when a fridge or freezer reading is out of range (app setting, off until switched on).
+  - Food roles: Production, Inventory, Sales, Shipping and packaging, each linked to the smallest Odoo access for the job. Product cost is hidden on Odoo's product screens for anyone with a food role. `fs_crew_my_access()` (core) tells the app who the person is and what they may do.
 - **Repeat-safe saves** (core, for both apps). A save sent with a request id is remembered for 30 days with its answer, so the offline queue resending after a lost reply gets the first answer back and nothing is done twice. `fs_crew.request.once.fs_crew_create_once(request_id, model, vals)` for FS Crew records, and an optional `request_id` on the new save calls. Administrators can see them under FS Crew > Requests already done. Feature `request_ids`.
 - **Odoo facts for the apps** (read only): `fs_crew.status.get_capabilities()` says which Odoo apps are installed, whether storage locations, lots and expiry are on, which key fields exist and the costing method of each product category. Nothing is changed. Feature `capabilities`.
 - **App settings** that helpers can save: FS Crew > App settings (Owners and administrators). Each key says who can see it and who can change it (by default everyone sees it and the Owner changes it). `fs_crew_settings()` and `fs_crew_save_setting(key, value)`. Feature `settings`.

@@ -27,6 +27,6 @@ jobs:
       - name: Run the add-on tests
         run: |
           python "$HOME/odoo/odoo-bin" --addons-path="$HOME/odoo/addons,$HOME/field-service,$GITHUB_WORKSPACE" \
-            --db_host=localhost --db_user=odoo --db_password=odoo -d ci -i fs_crew,fs_crew_fieldservice,fieldservice_vehicle,account \
+            --db_host=localhost --db_user=odoo --db_password=odoo -d ci -i fs_crew,fs_crew_fieldservice,fieldservice_vehicle,account,fs_crew_food \
             --test-tags fs_crew --stop-after-init --log-level=test 2>&1 | tee /tmp/odoo.log
           ! grep -E " (ERROR|CRITICAL) " /tmp/odoo.log

@@ -17,6 +17,11 @@ class ResGroups(models.Model):
     fs_crew_gives = fields.Text('This gives them', translate=True, help='Plain words: what a person with this role can do. Shown when assigning the role.')
 
     @api.model
+    def _fs_crew_role_keys(self):
+        """xmlid -> role key for every role on this install. Industry parts (food) add theirs."""
+        return dict(ROLE_KEYS)
+
+    @api.model
     def fs_crew_roles(self):
         """The six FS Crew roles for a Team screen: key, name, the plain-words "This gives them" text, and the
         Odoo access each one links to on this server. Owners and administrators only."""
@@ -24,7 +29,7 @@ class ResGroups(models.Model):
         if not (user.has_group('fs_crew.group_owner') or user.has_group('base.group_system')):
             raise AccessError(self.env._('Only an Owner can see the role list.'))
         out = []
-        for xmlid, key in ROLE_KEYS.items():
+        for xmlid, key in self._fs_crew_role_keys().items():
             role = self.env.ref(xmlid, raise_if_not_found=False)
             if not role:
                 continue

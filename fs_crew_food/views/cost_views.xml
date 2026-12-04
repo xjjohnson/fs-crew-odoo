@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Product cost is hidden on Odoo's product screens from anyone with a food role (Production, Inventory,
+         Sales, Shipping). Owners without one of those roles and administrators still see it. -->
+    <record id="food_cost_template_list" model="ir.ui.view">
+        <field name="name">product.template.list.fs_crew_food_cost</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='standard_price']" position="attributes">
+                <attribute name="groups">!fs_crew_food.group_food_cost_hidden</attribute>
+            </xpath>
+        </field>
+    </record>
+    <record id="food_cost_template_form" model="ir.ui.view">
+        <field name="name">product.template.form.fs_crew_food_cost</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='standard_price_uom']" position="attributes">
+                <attribute name="groups">!fs_crew_food.group_food_cost_hidden</attribute>
+            </xpath>
+            <xpath expr="//label[@id='standard_price_label']" position="attributes">
+                <attribute name="groups">!fs_crew_food.group_food_cost_hidden</attribute>
+            </xpath>
+        </field>
+    </record>
+    <record id="food_cost_variant_easy" model="ir.ui.view">
+        <field name="name">product.product.easy.fs_crew_food_cost</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_variant_easy_edit_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='standard_price']/.." position="attributes">
+                <attribute name="groups">!fs_crew_food.group_food_cost_hidden</attribute>
+            </xpath>
+            <xpath expr="//label[@for='standard_price']" position="attributes">
+                <attribute name="groups">!fs_crew_food.group_food_cost_hidden</attribute>
+            </xpath>
+        </field>
+    </record>
+    <record id="food_cost_variant_list" model="ir.ui.view">
+        <field name="name">product.product.list.fs_crew_food_cost</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_product_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='standard_price']" position="attributes">
+                <attribute name="groups">!fs_crew_food.group_food_cost_hidden</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

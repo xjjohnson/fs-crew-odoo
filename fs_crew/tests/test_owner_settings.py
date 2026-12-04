@@ -59,7 +59,7 @@ class TestOwnerSettings(TransactionCase):
     def test_roles_list_has_plain_text(self):
         roles = self.env['res.groups'].with_user(self.owner).fs_crew_roles()
         keys = [r['key'] for r in roles]
-        self.assertEqual(sorted(keys), ['dispatch', 'office', 'owner', 'sales', 'tech', 'warehouse'])
+        self.assertLessEqual({'dispatch', 'office', 'owner', 'sales', 'tech', 'warehouse'}, set(keys))
         for r in roles:
             self.assertTrue(r['gives'], r['key'])
         tech = next(r for r in roles if r['key'] == 'tech')

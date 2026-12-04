@@ -1,7 +1,6 @@
 from odoo import api, models
 from odoo.exceptions import AccessError, UserError
 
-from .res_groups import ROLE_KEYS
 
 
 class ResUsers(models.Model):
@@ -16,7 +15,8 @@ class ResUsers(models.Model):
         if not (me.has_group('fs_crew.group_owner') or me.has_group('base.group_system')):
             raise AccessError(self.env._('Only an Owner can give out roles.'))
         keys = list(keys or [])
-        known = set(ROLE_KEYS.values())
+        role_keys = self.env['res.groups']._fs_crew_role_keys()
+        known = set(role_keys.values())
         unknown = sorted({str(k) for k in keys} - known)
         if unknown:
             raise UserError(self.env._('Unknown roles: %s', ', '.join(unknown)))
@@ -28,7 +28,7 @@ class ResUsers(models.Model):
         if person.has_group('base.group_system') and not me.has_group('base.group_system'):
             raise AccessError(self.env._('Only an administrator can change an administrator.'))
         cmds = []
-        for xmlid, key in ROLE_KEYS.items():
+        for xmlid, key in role_keys.items():
             group = self.env.ref(xmlid, raise_if_not_found=False)
             if group:
                 cmds.append((4 if key in keys else 3, group.id))
@@ -44,4 +44,20 @@ class ResUsers(models.Model):
         if int(user_id) != me.id and not (me.has_group('fs_crew.group_owner') or me.has_group('base.group_system')):
             raise AccessError(self.env._('Only an Owner can see other people\'s roles.'))
         person = self.sudo().browse(int(user_id))
-        return [key for xmlid, key in ROLE_KEYS.items() if person.has_group(xmlid)]
+        return [key for xmlid, key in self.env['res.groups']._fs_crew_role_keys().items() if person.has_group(xmlid)]
+
+    @api.model
+    def fs_crew_my_access(self):
+        """Who the signed-in person is and what they may do, so the app can hide what would fail. Any signed-in user.
+        Industry parts add their own entries to `can`."""
+        me = self.env.user
+        boss = me.has_group('fs_crew.group_owner') or me.has_group('base.group_system')
+        return {
+            'userId': me.id,
+            'name': me.name,
+            'companyId': me.company_id.id,
+            'roles': self.fs_crew_roles_of(me.id),
+            'isOwner': me.has_group('fs_crew.group_owner'),
+            'isAdmin': me.has_group('base.group_system'),
+            'can': {'businessSettings': boss, 'roles': boss, 'plans': boss, 'seeCost': boss},
+        }
