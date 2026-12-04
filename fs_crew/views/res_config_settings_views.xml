@@ -9,7 +9,7 @@
             <xpath expr="//form" position="inside">
                 <app data-string="FS Crew" string="FS Crew" name="fs_crew" groups="base.group_system">
                     <block title="Version and updates" name="fs_crew_update">
-                        <setting string="Installed version" help="Updates come from the FS Crew releases on GitHub.">
+                        <setting string="Installed version" help="Updates come from the FS Crew releases on GitHub. (0.1.1 update test: if you can read this sentence, the update was applied.)">
                             <div class="content-group">
                                 <div class="mt8">
                                     <strong>Installed: <field name="fs_crew_running" class="oe_inline"/></strong>
