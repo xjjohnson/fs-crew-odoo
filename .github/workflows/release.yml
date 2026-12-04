@@ -1,7 +1,11 @@
 name: Release
+# Publishes a release whenever the version in fs_crew/__manifest__.py has no release yet.
+# To ship a new version: raise the version in the manifest and merge to main. Nothing else.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: ['fs_crew/**', 'scripts/build_release.py']
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -9,17 +13,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Tag must match the manifest version
+      - name: Work out the version
+        id: v
         run: |
-          python - <<'PY'
-          import ast, os, sys
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import ast
           v = ast.literal_eval(open('fs_crew/__manifest__.py').read())['version']
-          v = v[5:] if v.startswith('19.0.') else v
-          tag = os.environ['GITHUB_REF_NAME'].lstrip('v')
-          sys.exit(0 if v == tag else f'tag {tag} != manifest {v}')
+          print('version=' + (v[5:] if v.startswith('19.0.') else v))
           PY
+      - name: Is it already released?
+        id: exists
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          if gh release view "v${{ steps.v.outputs.version }}" >/dev/null 2>&1; then echo "done=true" >> "$GITHUB_OUTPUT"; else echo "done=false" >> "$GITHUB_OUTPUT"; fi
       - name: Build
+        if: steps.exists.outputs.done == 'false'
         run: python scripts/build_release.py --out dist
       - name: Publish
+        if: steps.exists.outputs.done == 'false'
         env: {GH_TOKEN: '${{ github.token }}'}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --title "FS Crew $GITHUB_REF_NAME" --generate-notes
+        run: gh release create "v${{ steps.v.outputs.version }}" dist/* --target "$GITHUB_SHA" --title "FS Crew v${{ steps.v.outputs.version }}" --generate-notes
