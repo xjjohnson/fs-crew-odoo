@@ -15,7 +15,7 @@ instead of workarounds.
 * An updater (Settings > FS Crew) that checks GitHub releases, installs
   them safely and can roll back
 """,
-    'version': '19.0.0.6.0',
+    'version': '19.0.0.7.0',
     'category': 'Services/Field Service',
     'author': 'FS Crew',
     'website': 'https://github.com/xjjohnson/fs-crew-odoo',
@@ -27,6 +27,7 @@ instead of workarounds.
         'views/maintenance_plan_views.xml',
         'views/business_settings_views.xml',
         'views/requests_views.xml',
+        'views/catch_up_views.xml',
         'views/res_config_settings_views.xml',
         'data/cron.xml',
     ],

@@ -19,3 +19,4 @@ access_repair_offer_sales,fs_crew.repair.offer sales,model_fs_crew_repair_offer,
 access_repair_offer_office,fs_crew.repair.offer office,model_fs_crew_repair_offer,group_office,1,1,1,0
 access_repair_offer_owner,fs_crew.repair.offer owner,model_fs_crew_repair_offer,group_owner,1,1,1,1
 access_repair_offer_admin,fs_crew.repair.offer admin,model_fs_crew_repair_offer,base.group_system,1,1,1,1
+access_catch_up_admin,fs_crew.catch.up admin,model_fs_crew_catch_up,base.group_system,1,1,1,1

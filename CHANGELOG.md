@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.0
+- **Bring older records up to date** (administrators only: FS Crew > Bring older records up to date). Shows how many older parts-request and repair-offer to-dos from the phone app it would turn into real records, and does nothing until the button is pressed (with a confirmation). The older to-dos are never changed or deleted, and pressing it again never makes doubles.
+
 ## 0.6.0
 - **Parts requests** as real records (FS Crew > Parts requests): customer, needed-by date, a note, part lines with quantities and a status (Asked, Ordered, Received, Cancelled) that the buyer moves along. `fs_crew.parts.request.fs_crew_create_once(app_id, vals, lines)` never makes a double. Replaces the "Parts request: ..." to-dos once the phone uses it. Nothing is ordered from here.
 - **Repair offers** as real records (FS Crew > Repair offers): a repair found on an inspection that never reached the invoice, with a status (Open, Sold, Declined). The job id and repair id from the phone are unique together, so `fs_crew.repair.offer.fs_crew_offer_once(job_ref, repair_ref, vals)` never makes a double. Replaces the "Offer repair: ..." to-dos and their text marker.
