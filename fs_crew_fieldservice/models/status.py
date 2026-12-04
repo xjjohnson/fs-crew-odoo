@@ -6,4 +6,7 @@ class FsCrewStatus(models.AbstractModel):
 
     @api.model
     def _features(self):
-        return super()._features() + ['app_ids', 'equipment_warranty']
+        feats = super()._features() + ['app_ids', 'equipment_warranty']
+        if self.env['fsm.person']._fs_crew_has_vehicles():
+            feats.append('truck')
+        return feats
