@@ -10,11 +10,6 @@
         <field name="model_id" ref="model_fs_crew_food_order_feedback"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
-    <record id="rule_food_recipe_version_company" model="ir.rule">
-        <field name="name">fs_crew.food.recipe.version: own companies</field>
-        <field name="model_id" ref="model_fs_crew_food_recipe_version"/>
-        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
-    </record>
     <record id="rule_food_event_note_company" model="ir.rule">
         <field name="name">fs_crew.food.event.note: own companies</field>
         <field name="model_id" ref="model_fs_crew_food_event_note"/>

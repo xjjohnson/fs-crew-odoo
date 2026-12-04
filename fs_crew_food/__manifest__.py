@@ -3,11 +3,11 @@
     'summary': 'Real records, kitchen logs, roles and one-call actions for the food business app',
     'description': """
 The food part of FS Crew, for the food business app (jellies, cookies, baked goods). Install it only on
-the food business's Odoo. Batch steps, delivered state, order feedback, recipe versions, event notes and
+the food business's Odoo. Batch steps, delivered state, order feedback, event notes and
 kitchen logs as real records instead of chatter notes and surveys; food roles; one-call actions and
 summary numbers for the app. The food app works without it.
 """,
-    'version': '19.0.0.12.0',
+    'version': '19.0.0.13.0',
     'category': 'Manufacturing',
     'author': 'FS Crew',
     'website': 'https://github.com/xjjohnson/fs-crew-odoo',
@@ -19,7 +19,6 @@ summary numbers for the app. The food app works without it.
         'security/rules.xml',
         'data/settings.xml',
         'views/food_views.xml',
-        'views/cost_views.xml',
     ],
     'post_init_hook': 'post_init_hook',
     'installable': True,

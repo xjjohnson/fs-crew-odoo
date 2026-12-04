@@ -82,17 +82,6 @@
         <field name="view_mode">list,graph</field>
     </record>
     <menuitem id="menu_food_order_feedback" name="Order feedback" parent="menu_food_root" action="action_food_order_feedback" sequence="60"/>
-    <record id="food_recipe_version_list" model="ir.ui.view">
-        <field name="name">fs_crew.food.recipe.version.list</field>
-        <field name="model">fs_crew.food.recipe.version</field>
-        <field name="arch" type="xml"><list string="Recipe changes" editable="top"><field name="date"/><field name="user_id"/><field name="product_tmpl_id"/><field name="old_bom_id"/><field name="new_bom_id"/><field name="reason"/></list></field>
-    </record>
-    <record id="action_food_recipe_version" model="ir.actions.act_window">
-        <field name="name">Recipe changes</field>
-        <field name="res_model">fs_crew.food.recipe.version</field>
-        <field name="view_mode">list</field>
-    </record>
-    <menuitem id="menu_food_recipe_version" name="Recipe changes" parent="menu_food_root" action="action_food_recipe_version" sequence="70"/>
     <record id="food_event_note_list" model="ir.ui.view">
         <field name="name">fs_crew.food.event.note.list</field>
         <field name="model">fs_crew.food.event.note</field>
@@ -126,7 +115,7 @@
             <xpath expr="//notebook" position="inside">
                 <page string="Delivered and feedback" name="fs_crew_food">
                     <group>
-                        <group><field name="fs_crew_delivered_at"/><field name="fs_crew_delivered_by_id"/><field name="fs_crew_picked_up"/></group>
+                        <group><field name="fs_crew_delivered_at"/><field name="fs_crew_picked_up"/></group>
                     </group>
                     <field name="fs_crew_feedback_ids" readonly="1"><list><field name="date"/><field name="stars"/><field name="comment"/><field name="user_id"/></list></field>
                 </page>

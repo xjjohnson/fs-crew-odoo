@@ -52,7 +52,6 @@ class SaleOrder(models.Model):
     _inherit = 'sale.order'
 
     fs_crew_delivered_at = fields.Datetime('Delivered at', readonly=True, copy=False, tracking=True)
-    fs_crew_delivered_by_id = fields.Many2one('res.users', 'Delivered by', readonly=True, copy=False)
     fs_crew_picked_up = fields.Boolean('Picked up by the customer', readonly=True, copy=False)
     fs_crew_feedback_ids = fields.One2many('fs_crew.food.order.feedback', 'sale_order_id', 'Feedback')
 
@@ -79,14 +78,14 @@ class SaleOrder(models.Model):
 
     def food_mark_delivered(self, picked_up=False, request_id=None):
         """Marks one order delivered (or picked up): finishes its open deliveries in Odoo (stock leaves) and records
-        who and when. Doing it twice keeps the first time. Returns {id, deliveredAt, deliveredBy, pickedUp}."""
+        when. Doing it twice keeps the first time. Returns {id, deliveredAt, pickedUp}."""
         self.ensure_one()
         order = self
 
         def work():
             if not order.fs_crew_delivered_at:
                 order._fs_crew_food_finish_deliveries()
-                order.sudo().write({'fs_crew_delivered_at': fields.Datetime.now(), 'fs_crew_delivered_by_id': self.env.uid,
+                order.sudo().write({'fs_crew_delivered_at': fields.Datetime.now(),
                                     'fs_crew_picked_up': bool(picked_up)})
             return order._fs_crew_food_delivered_row()
         return _once(self.env, request_id, 'food_mark_delivered', work)
@@ -94,7 +93,7 @@ class SaleOrder(models.Model):
     def _fs_crew_food_delivered_row(self):
         self.ensure_one()
         return {'id': self.id, 'deliveredAt': fields.Datetime.to_string(self.fs_crew_delivered_at) if self.fs_crew_delivered_at else False,
-                'deliveredBy': self.fs_crew_delivered_by_id.name or False, 'pickedUp': self.fs_crew_picked_up}
+                'pickedUp': self.fs_crew_picked_up}
 
 
 class FsCrewFoodOrderFeedback(models.Model):
@@ -129,34 +128,6 @@ class FsCrewFoodOrderFeedback(models.Model):
                 rec = self.create(dict(vals, sale_order_id=int(sale_order_id)))
             return {'id': rec.id, 'stars': rec.stars, 'comment': rec.comment or ''}
         return _once(self.env, request_id, 'food_save_feedback', work)
-
-
-class FsCrewFoodRecipeVersion(models.Model):
-    """A change to a recipe (bill of materials): old one, new one, why, who and when."""
-    _name = 'fs_crew.food.recipe.version'
-    _description = 'Recipe change'
-    _inherit = ['fs_crew.food.by.who']
-    _order = 'date desc'
-
-    product_tmpl_id = fields.Many2one('product.template', 'Product', index=True)
-    old_bom_id = fields.Many2one('mrp.bom', 'Old recipe', ondelete='set null')
-    new_bom_id = fields.Many2one('mrp.bom', 'New recipe', ondelete='set null')
-    reason = fields.Text(required=True)
-    summary = fields.Text('What changed')
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        for vals in vals_list:
-            if not vals.get('product_tmpl_id'):
-                bom = self.env['mrp.bom'].browse(vals.get('new_bom_id') or vals.get('old_bom_id'))
-                vals['product_tmpl_id'] = bom.product_tmpl_id.id
-        return super().create(vals_list)
-
-    @api.model
-    def food_recipe_versions(self, product_tmpl_id):
-        rows = self.search([('product_tmpl_id', '=', int(product_tmpl_id))])
-        return [{'id': r.id, 'oldBomId': r.old_bom_id.id or False, 'newBomId': r.new_bom_id.id or False, 'reason': r.reason,
-                 'summary': r.summary or '', 'by': r.user_id.name, 'at': fields.Datetime.to_string(r.date)} for r in rows]
 
 
 class FsCrewFoodEventNote(models.Model):

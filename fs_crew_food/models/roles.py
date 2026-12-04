@@ -21,8 +21,6 @@ FOOD_ROLE_LINKS = {
                             'sales_team.group_sale_manager', 'account.group_account_invoice', 'point_of_sale.group_pos_manager'],
 }
 
-COST_HIDDEN = 'fs_crew_food.group_food_cost_hidden'
-
 
 class ResGroups(models.Model):
     _inherit = 'res.groups'
@@ -59,21 +57,12 @@ class FsCrewFoodRoleLinks(models.AbstractModel):
 class ResUsers(models.Model):
     _inherit = 'res.users'
 
-    def _fs_crew_food_sees_cost(self):
-        self.ensure_one()
-        if self.has_group('base.group_system'):
-            return True
-        return self.has_group('fs_crew.group_owner') and not self.has_group(COST_HIDDEN)
-
     @api.model
     def fs_crew_my_access(self):
         out = super().fs_crew_my_access()
-        me = self.env.user
         roles = set(out['roles'])
         boss = out['isOwner'] or out['isAdmin']
         out['can'].update({
-            'seeCost': me._fs_crew_food_sees_cost(),
-            'seeMargin': me._fs_crew_food_sees_cost(),
             'production': boss or 'food_production' in roles,
             'inventory': boss or 'food_inventory' in roles,
             'buying': boss or 'food_inventory' in roles,

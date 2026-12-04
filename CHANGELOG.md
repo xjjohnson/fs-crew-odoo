@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.13.0
+Fixes and removals only. Everything removed was on a test server; the live server installs fresh. See docs/app-impact.md for what each app must change.
+- **Maintenance plans now live in Odoo's own records.** A plan is a normal product (price, description) that starts an OCA Field Service recurring order, with a recurring template and repeat rule. The plan table and menu are gone. `fs_crew_plans()` and `fs_crew_save_plan()` keep their names and now come from `fs_crew_fieldservice`, which requires OCA `fieldservice_sale_recurring`. Perks, audience, customer types, term, renewal and notice are dropped.
+- **Cost hiding removed** (food): the "Costs hidden" group, the product-screen tweaks, and the `seeCost` / `seeMargin` flags.
+- **Margin report removed** (food): `food_margin_report`. The app reads cost and price from Odoo.
+- **Recipe changes removed** (food): the app writes a plain note on the recipe instead.
+- **"Delivered by" removed** from the order (food). Odoo's order log shows who.
+- **"Bring older records up to date" removed.** It was only for a first install over old phone data.
+- Docs: base-first checklist, app impact notes.
+
 ## 0.12.0
 - **Parts requests and the inspection checklist are gone** (they were made redundant by the phone app moving to Odoo Purchasing and Surveys, issue #32). Removed: the Parts requests record and menu, the Inspection checklist (items, makers, ratings, "Fill in the standard checklist") and its menu, and the parts-request part of "Bring older records up to date" (repair offers stay). The status call no longer lists `parts_requests` or `checklist`. Upgrading deletes any saved parts requests and custom checklist lines. Phones older than 0.6.74 can no longer send parts requests here. Send them to Purchasing instead.
 

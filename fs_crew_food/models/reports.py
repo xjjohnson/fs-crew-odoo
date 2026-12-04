@@ -3,14 +3,14 @@ from datetime import datetime, time, timedelta
 import pytz
 
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import UserError
 
 OPEN_BATCH = ('confirmed', 'progress', 'to_close')
 
 
 class FsCrewFoodReports(models.AbstractModel):
     """Read-only calls that return ready numbers, so the app makes one call instead of many and adds nothing up.
-    Amounts are Odoo's own (invoice lines, POS lines, product cost). Runs with the person's own Odoo rights."""
+    Amounts are Odoo's own (invoice lines, POS lines). Runs with the person's own Odoo rights."""
     _name = 'fs_crew.food.reports'
     _description = 'FS Crew food: summary numbers'
 
@@ -181,20 +181,3 @@ class FsCrewFoodReports(models.AbstractModel):
         return {'from': fields.Date.to_string(d1), 'to': fields.Date.to_string(d2), 'currency': self.env.company.currency_id.name,
                 'total': total, 'byProduct': sorted(by_product.values(), key=lambda r: -r['amount']),
                 'byDay': [{'day': k, 'amount': v} for k, v in sorted(by_day.items())]}
-
-    @api.model
-    def food_margin_report(self, date_from, date_to):
-        """Sales less cost, by product. Owner only. Cost is Odoo's product cost now (times the amount sold)."""
-        if not self.env.user._fs_crew_food_sees_cost():
-            raise AccessError(self.env._('Only the Owner can see margins.'))
-        sales = self.food_sales_report(date_from, date_to)
-        rows, total_cost = [], 0.0
-        products = self.env['product.product'].browse([r['productId'] for r in sales['byProduct'] if r['productId']])
-        cost_of = {p.id: p.sudo().standard_price for p in products}
-        for r in sales['byProduct']:
-            cost = r['qty'] * cost_of.get(r['productId'], 0.0)
-            total_cost += cost
-            rows.append(dict(r, cost=cost, margin=r['amount'] - cost,
-                             marginPct=round((r['amount'] - cost) / r['amount'] * 100, 1) if r['amount'] else None))
-        return {'from': sales['from'], 'to': sales['to'], 'currency': sales['currency'], 'sales': sales['total'], 'cost': total_cost,
-                'margin': sales['total'] - total_cost, 'byProduct': rows}

@@ -30,7 +30,7 @@ class FsCrewStatusCapabilities(models.AbstractModel):
 
     @api.model
     def _features(self):
-        return super()._features() + ['capabilities', 'request_ids', 'set_roles', 'save_plans', 'settings', 'access']
+        return super()._features() + ['capabilities', 'request_ids', 'set_roles', 'settings', 'access']
 
     @api.model
     def get_capabilities(self, models=None):

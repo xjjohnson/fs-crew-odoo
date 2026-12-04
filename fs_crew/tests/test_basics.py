@@ -11,7 +11,6 @@ class TestBasics(TransactionCase):
         self.assertEqual(st['addon'], 'fs_crew')
         self.assertRegex(st['version'], r'^\d+\.\d+\.\d+$')
         self.assertIn('roles', st['features'])
-        self.assertIn('maintenance_plans', st['features'])
         self.assertEqual(st['compatible'], 1)
 
     def test_business_fields(self):
@@ -26,29 +25,6 @@ class TestBasics(TransactionCase):
             c.fs_crew_review_url = 'not a link'
         with self.assertRaises(ValidationError):
             c.fs_crew_venmo = 'two words'
-
-    def test_plan_fields_and_app_shape(self):
-        tag = self.env['res.partner.category'].create({'name': 'Homeowner'})
-        plan = self.env['fs_crew.maintenance.plan'].create({
-            'name': 'Yearly tune-up', 'price': 129.5, 'perks': 'Priority scheduling\n', 'customer_type_ids': [(6, 0, tag.ids)]})
-        out = self.env['fs_crew.maintenance.plan'].fs_crew_plans()
-        row = next(r for r in out if r['id'] == plan.id)
-        self.assertEqual(row['priceCents'], 12950)
-        self.assertEqual(row['perks'], ['Priority scheduling'])
-        self.assertEqual(row['types'], ['Homeowner'])
-        with self.assertRaises(ValidationError):
-            plan.every_months = 0
-        with self.assertRaises(ValidationError):
-            plan.price = -1
-
-    def test_plan_rights(self):
-        base_user = self.env['res.users'].create({'name': 'U', 'login': 'u@example.com', 'group_ids': [(6, 0, [self.env.ref('base.group_user').id])]})
-        owner = self.env['res.users'].create({'name': 'O', 'login': 'o@example.com', 'group_ids': [(6, 0, [self.env.ref('fs_crew.group_owner').id])]})
-        Plan = self.env['fs_crew.maintenance.plan']
-        with self.assertRaises(Exception):
-            Plan.with_user(base_user).create({'name': 'x'})
-        self.assertTrue(Plan.with_user(owner).create({'name': 'Owner made'}))
-        self.assertTrue(Plan.with_user(base_user).search([]))  # everyone can read
 
     def test_role_groups(self):
         owner = self.env.ref('fs_crew.group_owner')

@@ -29,8 +29,8 @@ Build in this add-on only if nothing fits, or ours is clearly better.
 ## What we checked (OCA 19.0 branches read on Dec 4 2026)
 | Need | Found | Verdict |
 |---|---|---|
-| Repeat visits / maintenance plans | `fieldservice_recurring` (recurring orders, frequency sets), `fieldservice_sale_recurring` (a product can start a recurring order), `fieldservice_agreement` | Replace our plan schedule and fee |
+| Repeat visits / maintenance plans | `fieldservice_recurring` (recurring orders, frequency sets), `fieldservice_sale_recurring` (a product can start a recurring order), `fieldservice_agreement` | Done in 0.13.0: plans are products plus recurring templates |
 | Equipment warranty | `fieldservice_equipment_warranty` (start, end, product warranty) | Partly covers ours; ours has parts and labor ends |
-| Recipe (BoM) changes | `mrp_bom_tracking` (tracks BoM fields and component changes in the log) | Candidate to replace recipe versions |
-| Kitchen checks | `quality_control_oca`, `quality_control_stock_oca` | Candidate for kitchen checks, shelf checks |
+| Recipe (BoM) changes | `mrp_bom_tracking` (tracks BoM fields and component changes in the log) | Does NOT fit: it logs edits in place, but the food app copies a recipe and archives the old one. Recipe changes are now a plain note the food app posts (0.13.0) |
+| Kitchen checks | `quality_control_oca`, `quality_control_stock_oca` | Needs a prepared test with questions and answers per check; too heavy for good/off + notes. Our small shelf check stays |
 | Batch steps | Base work orders; OCA `mrp_workorder_sequence`, `mrp_progress_button` | Candidate, depends on work orders being used |

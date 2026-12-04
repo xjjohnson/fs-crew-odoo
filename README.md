@@ -13,7 +13,7 @@ The core module contains:
 - **Updater** (Settings > FS Crew): shows the installed version, checks GitHub releases, installs a new release with safety checks, and can go back. See `docs/updater.md`.
 - **Role groups**: Tech, Dispatcher, Office, Sales, Warehouse, Owner. Each includes only the Odoo access it needs, when that Odoo app is installed (including OCA Field Service).
 - **Business settings** as real fields on the company (payment handles, review link, texts, headings, customer types, logo switch).
-- **Maintenance plans** as real records (fee, schedule, term, renewal, perks, customer types).
+- **Maintenance plans** as Odoo products that start OCA Field Service recurring orders (the add-on only gives the app its plan calls).
 - **Status call** (`fs_crew.status.get_status`) the app uses to detect the add-on, its version and features.
 
 Install: see `docs/install.md`. Needs Odoo 19 Community. Field Service (OCA) is optional for the core; its groups are linked if it is installed.

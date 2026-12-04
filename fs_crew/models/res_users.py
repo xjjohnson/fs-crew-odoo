@@ -59,5 +59,5 @@ class ResUsers(models.Model):
             'roles': self.fs_crew_roles_of(me.id),
             'isOwner': me.has_group('fs_crew.group_owner'),
             'isAdmin': me.has_group('base.group_system'),
-            'can': {'businessSettings': boss, 'roles': boss, 'plans': boss, 'seeCost': boss},
+            'can': {'businessSettings': boss, 'roles': boss, 'plans': boss},
         }

@@ -15,7 +15,7 @@ All calls are Odoo `call_kw` calls made as the signed-in user. If Odoo answers "
 | `role_text` | same call | the "This gives them" text |
 | `business_settings` | `res.company.fs_crew_business()` | App-shaped dict: payment handles, texts, headings, customer types, `industry`, `discountPresets`, `remindersOn`, `followUpMonths`, `warrantyNoticeDays`, `useOdooLogo`. |
 | `owner_settings` | `res.company.fs_crew_save_business(values)` | Same names as above. Owner or admin only; listed settings only; own company only. |
-| `maintenance_plans` | `fs_crew.maintenance.plan.fs_crew_plans()` | App-shaped plans (`priceCents` etc.). |
+| `maintenance_plans` (module `fs_crew_fieldservice`) | `fs_crew.maintenance.plan.fs_crew_plans()` | Plans are normal Odoo products that start an OCA recurring order. Rows: `{id, name, description, everyMonths, visitsPerYear, daysAhead, priceCents, sort, active}`. `everyMonths`, `visitsPerYear` and `daysAhead` are null when the repeat rule is not a single monthly or yearly rule. Perks, audience, customer types, term, renewal and notice are gone. |
 | `reminders` | settings above | Odoo makes to-dos nightly (no texting). The app should stop making its own follow-up to-dos when this is present AND `remindersOn`. |
 | `app_ids` (module `fs_crew_fieldservice`) | `fsm.order` / `fsm.equipment` `.fs_crew_create_once(app_id, vals)` -> `{id, created}`; `.fs_crew_find(app_id)` | Unique per record; safe to repeat. |
 | `equipment_warranty` (same module) | fields `fs_crew_warranty_start`, `fs_crew_parts_months`, `fs_crew_labor_days`, `fs_crew_parts_end`, `fs_crew_labor_end`, `fs_crew_warranty_source`; `fsm.equipment.fs_crew_warranties_ending(days)` | |
@@ -26,19 +26,18 @@ All calls are Odoo `call_kw` calls made as the signed-in user. If Odoo answers "
 | `capabilities` | `fs_crew.status.get_capabilities(models=None)` | Any signed-in user, read only. `{odooVersion, odooMajor, apps: {inventory, manufacturing, surveys, pointOfSale, sales, purchase, accounting, website, expiry, fieldService, stockValuation}, settings: {storageLocations, lots, expiry, variants, units, packages}, keyFields: {model: [present fields]}, costing: [{id, name, costMethod, valuation}], currency}`. With `models`, also `fields: {model: [every field name]}`. |
 | `settings` | `fs_crew.app.setting.fs_crew_settings()` -> `{key: value}`; `fs_crew_save_setting(key, value, request_id=None)` | Values are text (or None if never set). Each key has who may see it and who may change it; by default everyone signed in sees it and only the Owner changes it. A new key can be made by the Owner only. Per company. |
 | `set_roles` | `res.users.fs_crew_set_roles(user_id, keys)`; `fs_crew_roles_of(user_id)` | Owner or administrator. Sets exactly these FS Crew roles and removes the others; nothing else about the person changes. An Owner cannot change an administrator or remove their own Owner role. |
-| `save_plans` | `fs_crew.maintenance.plan.fs_crew_save_plan(values, request_id=None)` | Owner or administrator, own company. Same names as `fs_crew_plans()`; `id` to edit, none to create. Returns the plan. |
-| `access` | `res.users.fs_crew_my_access()` | Any signed-in user: `{userId, name, companyId, roles, isOwner, isAdmin, can: {...}}`. With the food part, `can` also has `seeCost`, `seeMargin`, `production`, `inventory`, `buying`, `selling`, `payments`, `shipping`, `kitchenLogs`. |
+| `save_plans` (module `fs_crew_fieldservice`) | `fs_crew.maintenance.plan.fs_crew_save_plan(values, request_id=None)` | Owner or administrator, own company. Keys: `name`, `description`, `priceCents`, `everyMonths`, `daysAhead`, `sort`, `active`; `id` to edit, none to create. The dropped keys (`perks`, `types`, `visitsPerYear`, `termMonths`, `renews`, `noticeDays`, `audience`) are ignored. Returns the plan. |
+| `access` | `res.users.fs_crew_my_access()` | Any signed-in user: `{userId, name, companyId, roles, isOwner, isAdmin, can: {...}}`. With the food part, `can` also has `production`, `inventory`, `buying`, `selling`, `payments`, `shipping`, `kitchenLogs`. |
 
 ## Food part (module `fs_crew_food`, food business Odoo only)
 Saves that make a log record use `fs_crew.request.once.fs_crew_create_once(request_id, model, vals)`; `user_id` and `date` are filled by Odoo (only an Owner may give another person). Every other save call takes an optional `request_id`.
 
 | Feature | Call | Notes |
 |---|---|---|
-| `food_roles` | roles `food_production`, `food_inventory`, `food_sales`, `food_shipping` in `fs_crew_roles()` / `fs_crew_set_roles()`; Owner is the core `owner` role | Each food role links to the smallest Odoo groups for the job and hides product cost on Odoo's product screens. An Owner who is also given a food role sees no cost either. |
+| `food_roles` | roles `food_production`, `food_inventory`, `food_sales`, `food_shipping` in `fs_crew_roles()` / `fs_crew_set_roles()`; Owner is the core `owner` role | Each food role links to the smallest Odoo groups for the job. |
 | `food_batch_steps` | `fs_crew.food.batch.step.food_tick_step(production_id, step, done=True, sequence=10, request_id=None)`; `food_batch_steps(production_id)` | `[{step, sequence, doneBy, doneById, doneAt}]`. Ticking twice keeps the first tick. Production role. |
-| `food_delivery_status` | `sale.order.food_mark_delivered([id], picked_up=False, request_id=None)` | Finishes the order's open deliveries in Odoo (stock leaves, no backorder) and records who and when: `{id, deliveredAt, deliveredBy, pickedUp}`. Fields `fs_crew_delivered_at`, `fs_crew_delivered_by_id`, `fs_crew_picked_up` on `sale.order`. |
+| `food_delivery_status` | `sale.order.food_mark_delivered([id], picked_up=False, request_id=None)` | Finishes the order's open deliveries in Odoo (stock leaves, no backorder) and records when: `{id, deliveredAt, pickedUp}`. Fields `fs_crew_delivered_at`, `fs_crew_picked_up` on `sale.order`. |
 | `food_order_feedback` | `fs_crew.food.order.feedback.food_save_feedback(sale_order_id, stars, comment, request_id=None)` | One per order (a new save replaces it). Stars 1 to 5. |
-| `food_recipe_versions` | create `fs_crew.food.recipe.version` `{old_bom_id, new_bom_id, reason, summary}`; `food_recipe_versions(product_tmpl_id)` | |
 | `food_event_notes` | `fs_crew.food.event.note.food_save_event_note(event, key, value, request_id=None)`; `food_event_notes(event)` -> `{key: value}` | Newest value of each key wins. |
 | `food_kitchen_checks` | create `fs_crew.food.kitchen.check` `{fridge_temp, freezer_temp, surfaces_clean, hands_ok, notes}` | `out_of_range` is worked out from the app settings `food.fridge_max_f` (41) and `food.freezer_max_f` (0). With `food.temperature_alerts` = `on` (off by default), each Owner gets a to-do. |
 | `food_tastings` | create `fs_crew.food.tasting` `{product_id, production_id, what, score (1-5), comment}` | |
@@ -54,6 +53,5 @@ Saves that make a log record use `fs_crew.request.once.fs_crew_create_once(reque
 | `food_shopping_list` | `fs_crew.food.reports.food_shopping_list(days=7)` | Needs of batches planned in that many days against on hand and on the way, by first vendor: `{days, batchCount, suppliers: [{supplierId, supplier, items: [{productId, name, unit, needed, onHand, incoming, toBuy, minQty}]}]}`. |
 | `food_recall_trace` | `fs_crew.food.reports.food_recall_trace(lot)` (id or batch number) | `{lot, madeIn, ingredientLots, usedIn, madeInto, soldTo}`. |
 | `food_sales_report` | `fs_crew.food.reports.food_sales_report(from, to)` | Posted customer invoices and credit notes plus POS sales not invoiced, before tax: `{total, byProduct, byDay}`. |
-| `food_margin_report` | `fs_crew.food.reports.food_margin_report(from, to)` | Owner only (`can.seeMargin`). Cost is Odoo's product cost now. |
 
 Older to-dos: an administrator can press FS Crew > Bring older records up to date (count shown first, nothing runs until pressed). The phone never bulk-writes old data.

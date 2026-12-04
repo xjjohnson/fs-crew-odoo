@@ -39,14 +39,14 @@ class TestCoreHelpers(TransactionCase):
 
     def test_create_once_any_fs_crew_model_only(self):
         R = self.env['fs_crew.request.once'].with_user(self.owner)
-        a = R.fs_crew_create_once('r-3', 'fs_crew.maintenance.plan', {'name': 'Gold'})
-        b = R.fs_crew_create_once('r-3', 'fs_crew.maintenance.plan', {'name': 'Gold'})
+        a = R.fs_crew_create_once('r-3', 'fs_crew.repair.offer', {'name': 'Gold', 'partner_id': self.owner.partner_id.id})
+        b = R.fs_crew_create_once('r-3', 'fs_crew.repair.offer', {'name': 'Gold', 'partner_id': self.owner.partner_id.id})
         self.assertTrue(a['created'])
         self.assertEqual(b, {'id': a['id'], 'created': False})
         with self.assertRaises(AccessError):
-            R.fs_crew_create_once('r-4', 'res.partner', {'name': 'x'})
+            R.fs_crew_create_once('r-4', 'res.partner', {'name': 'x', 'partner_id': self.owner.partner_id.id})
         with self.assertRaises(AccessError):
-            R.with_user(self.tech).fs_crew_create_once('r-5', 'fs_crew.maintenance.plan', {'name': 'x'})
+            R.with_user(self.tech).fs_crew_create_once('r-5', 'fs_crew.app.setting', {'key': 'x.y'})
 
     def test_old_ids_are_cleaned(self):
         R = self.env['fs_crew.request.once']
@@ -56,7 +56,7 @@ class TestCoreHelpers(TransactionCase):
         R._cron_clean()
         self.assertEqual(R.search([('name', 'in', ['r-old', 'r-new'])]).mapped('name'), ['r-new'])
 
-    # ---- roles and plans (#27)
+    # ---- roles (#27)
     def test_set_roles(self):
         U = self.env['res.users'].with_user(self.owner)
         self.assertEqual(U.fs_crew_set_roles(self.tech.id, ['tech', 'warehouse']), ['tech', 'warehouse'])
@@ -72,22 +72,6 @@ class TestCoreHelpers(TransactionCase):
             U.fs_crew_set_roles(self.env.ref('base.user_admin').id, ['tech'])
         self.assertFalse(self.tech.has_group('base.group_system'))
 
-    def test_save_plan(self):
-        P = self.env['fs_crew.maintenance.plan'].with_user(self.owner)
-        row = P.fs_crew_save_plan({'name': 'Tune-up', 'priceCents': 12950, 'perks': ['Priority', ' '], 'types': ['Homeowner']}, request_id='p-1')
-        again = P.fs_crew_save_plan({'name': 'Tune-up', 'priceCents': 12950}, request_id='p-1')
-        self.assertEqual(row, again)
-        self.assertEqual(row['priceCents'], 12950)
-        self.assertEqual(row['perks'], ['Priority'])
-        self.assertEqual(row['types'], ['Homeowner'])
-        row = P.fs_crew_save_plan({'id': row['id'], 'active': False, 'everyMonths': 6})
-        self.assertFalse(row['active'])
-        self.assertEqual(row['everyMonths'], 6)
-        with self.assertRaises(UserError):
-            P.fs_crew_save_plan({'name': 'x', 'company_id': 2})
-        with self.assertRaises(AccessError):
-            P.with_user(self.tech).fs_crew_save_plan({'name': 'x'})
-
     # ---- capabilities (#25)
     def test_capabilities(self):
         cap = self.env['fs_crew.status'].with_user(self.tech).get_capabilities(models=['res.partner', 'no.such'])
@@ -97,7 +81,7 @@ class TestCoreHelpers(TransactionCase):
         self.assertIn('name', cap['fields']['res.partner'])
         self.assertNotIn('no.such', cap['fields'])
         st = self.env['fs_crew.status'].with_user(self.tech).get_status()
-        for f in ('capabilities', 'request_ids', 'set_roles', 'save_plans', 'settings'):
+        for f in ('capabilities', 'request_ids', 'set_roles', 'settings'):
             self.assertIn(f, st['features'])
 
     # ---- settings (#20)

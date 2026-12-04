@@ -34,21 +34,13 @@ class TestFoodRecords(TransactionCase):
         self.assertEqual(U.fs_crew_set_roles(self.seller.id, ['food_sales', 'food_shipping']), ['food_sales', 'food_shipping'])
         acc = self.env['res.users'].with_user(self.cook).fs_crew_my_access()
         self.assertEqual(acc['roles'], ['food_production'])
-        self.assertFalse(acc['can']['seeCost'])
         self.assertTrue(acc['can']['production'])
         self.assertFalse(acc['can']['selling'])
-        self.assertTrue(self.env['res.users'].with_user(self.owner).fs_crew_my_access()['can']['seeCost'])
         # the role links give the Odoo rights the job needs
         self.assertTrue(self.cook.has_group('mrp.group_mrp_user'))
         st = self.env['fs_crew.status'].with_user(self.cook).get_status()
         self.assertIn('food_roles', st['features'])
         self.assertIn('access', st['features'])
-
-    def test_cost_hidden_on_product_screen(self):
-        arch = self.env['product.template'].with_user(self.cook).get_view(self.env.ref('product.product_template_form_view').id)['arch']
-        self.assertNotIn('standard_price_uom', arch)
-        arch = self.env['product.template'].with_user(self.owner).get_view(self.env.ref('product.product_template_form_view').id)['arch']
-        self.assertIn('standard_price_uom', arch)
 
     def test_batch_steps(self):
         S = self.env['fs_crew.food.batch.step'].with_user(self.cook)
@@ -65,14 +57,13 @@ class TestFoodRecords(TransactionCase):
         before = self.jam.with_context(location=self.stock.id).qty_available
         row = so.with_user(self.driver).food_mark_delivered(request_id='d-1')
         self.assertTrue(row['deliveredAt'])
-        self.assertEqual(row['deliveredBy'], self.driver.name)
         self.assertEqual(so.picking_ids.mapped('state'), ['done'])
         self.assertEqual(self.jam.with_context(location=self.stock.id).qty_available, before - 3)
         again = so.with_user(self.driver).food_mark_delivered(picked_up=True)
         self.assertEqual(again['deliveredAt'], row['deliveredAt'])
         self.assertFalse(again['pickedUp'])
 
-    def test_feedback_recipe_and_event_notes(self):
+    def test_feedback_and_event_notes(self):
         so = self._order()
         F = self.env['fs_crew.food.order.feedback'].with_user(self.seller)
         F.food_save_feedback(so.id, 4, 'Good', request_id='f-1')
@@ -81,14 +72,6 @@ class TestFoodRecords(TransactionCase):
         self.assertEqual(len(so.fs_crew_feedback_ids), 1)
         with self.assertRaises(UserError):
             F.food_save_feedback(so.id, 6)
-        V = self.env['fs_crew.food.recipe.version'].with_user(self.cook)
-        once = self.env['fs_crew.request.once'].with_user(self.cook)
-        a = once.fs_crew_create_once('rv-1', 'fs_crew.food.recipe.version', {'new_bom_id': self.bom.id, 'reason': 'Less sugar', 'user_id': self.owner.id})
-        once.fs_crew_create_once('rv-1', 'fs_crew.food.recipe.version', {'new_bom_id': self.bom.id, 'reason': 'Less sugar'})
-        rows = V.food_recipe_versions(self.jam.product_tmpl_id.id)
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]['by'], self.cook.name)  # a helper cannot say it was someone else
-        self.assertEqual(V.browse(a['id']).product_tmpl_id, self.jam.product_tmpl_id)
         E = self.env['fs_crew.food.event.note'].with_user(self.seller)
         E.food_save_event_note('market-1', 'stall', 'A4')
         self.assertEqual(E.food_save_event_note('market-1', 'stall', 'B2'), {'stall': 'B2'})

@@ -103,11 +103,6 @@ class TestFoodActions(AccountTestInvoicingCommon):
         sales = R.with_user(self.owner).food_sales_report(today, today)
         row = next(r for r in sales['byProduct'] if r['productId'] == self.jam.id)
         self.assertEqual((row['qty'], row['amount']), (2, 16.0))
-        margin = R.with_user(self.owner).food_margin_report(today, today)
-        mrow = next(r for r in margin['byProduct'] if r['productId'] == self.jam.id)
-        self.assertEqual((mrow['cost'], mrow['margin']), (6.0, 10.0))
-        with self.assertRaises(AccessError):
-            R.with_user(self.seller).food_margin_report(today, today)
         with self.assertRaises(UserError):
             R.food_sales_report('2026-12-05', '2026-12-01')
         badges = R.with_user(self.owner).food_badge_counts()
