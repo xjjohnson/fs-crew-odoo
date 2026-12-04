@@ -42,6 +42,9 @@ class ResConfigSettings(models.TransientModel):
     fs_crew_github_token = fields.Char(
         string='GitHub access key', help='Only needed while the FS Crew repository is private. Read-only key.',
         config_parameter='fs_crew.github_token', groups='base.group_system')
+    fs_crew_skip_backup = fields.Boolean(
+        string="Don't try an automatic database backup", help='Tick this if you keep your own backups.',
+        config_parameter='fs_crew.skip_backup', groups='base.group_system')
 
     @api.depends_context('uid')
     def _compute_fs_crew(self):

@@ -45,6 +45,7 @@ P_CHECKED = 'fs_crew.last_checked'
 P_ERROR = 'fs_crew.check_error'
 P_TOKEN = 'fs_crew.github_token'
 P_BACKUP = 'fs_crew.last_backup'
+P_SKIP_BACKUP = 'fs_crew.skip_backup'  # set when the owner keeps their own backups
 P_SELF_UPDATE = 'fs_crew.self_update'  # '0' turns the Update button off (Apps store build)
 
 
@@ -206,7 +207,31 @@ class FsCrewUpdater(models.AbstractModel):
             os.rmdir(probe)
         except OSError:
             return 'Odoo is not allowed to write in the folder that holds fs_crew (%s).' % parent
+        locked = self._locked_folders(parent)
+        if locked:
+            return ('Odoo is not allowed to change %s (not owned by the Odoo user, for example copied in by hand as root). '
+                    'Run this on the server, then try again: %s' % (', '.join(locked[:3]), self._fix_line()))
         return None
+
+    @api.model
+    def _locked_folders(self, parent):
+        """FS Crew folders (fs_crew, fs_crew_*) beside the add-on, or anything inside them, that Odoo cannot
+        move. Moving a folder needs write access to the folder itself, so a root-owned copy blocks the swap."""
+        bad = []
+        try:
+            names = sorted(n for n in os.listdir(parent) if n == ADDON or n.startswith(ADDON + '_'))
+        except OSError:
+            return bad
+        for name in names:
+            top = os.path.join(parent, name)
+            if not os.path.isdir(top):
+                continue
+            for root, dirs, _files in os.walk(top):
+                dirs[:] = [d for d in dirs if d != '__pycache__']
+                if not os.access(root, os.W_OK | os.X_OK):
+                    bad.append(name)
+                    break
+        return bad
 
     @api.model
     def _systemd_unit(self):
@@ -379,7 +404,14 @@ class FsCrewUpdater(models.AbstractModel):
     # ------------------------------------------------------------------ backup
     @api.model
     def _try_backup(self):
-        """Odoo's own database backup into the server's data folder. Returns a plain sentence."""
+        """Odoo's own database backup into the server's data folder. Returns a short, calm sentence.
+        Skipped when the owner ticked "don't try", and when Odoo's database tools are switched off
+        (list_db = False, a normal hardening setting that is left alone)."""
+        quiet = 'No automatic backup made. Make sure your own backup is current.'
+        if self._param(P_SKIP_BACKUP) not in ('', '0', 'False', False):
+            return quiet
+        if not odoo.tools.config['list_db']:
+            return quiet
         try:
             from odoo.service import db as service_db
             dest_dir = os.path.join(odoo.tools.config['data_dir'], 'fs_crew_backups')
@@ -390,7 +422,7 @@ class FsCrewUpdater(models.AbstractModel):
             return 'Database backup saved: %s' % dest
         except Exception as e:  # noqa: BLE001
             _logger.warning('FS Crew backup not made: %s', e)
-            return 'No database backup was made (%s). Take your usual backup first.' % e
+            return quiet
 
     # -------------------------------------------------------------------- swap
     @api.model
@@ -448,14 +480,18 @@ class FsCrewUpdater(models.AbstractModel):
                     os.rename(live, os.path.join(previous, name))
                 done.append((name, had))
                 os.rename(os.path.join(staging, name), live)
-        except OSError:
+        except OSError as e:
             for name, had in reversed(done):
                 live = os.path.join(parent, name)
                 if os.path.isdir(live):
                     shutil.rmtree(live, ignore_errors=True)
                 if had:
                     os.rename(os.path.join(previous, name), live)
-            raise
+            _logger.warning('FS Crew update swap failed (%s); everything was put back', e)
+            raise UpdateError(self.env._(
+                'Odoo could not swap the folders (%(err)s). Nothing was changed: your current version is still in place. '
+                'Most likely a folder is owned by another user. Run this on the server, then try again: %(fix)s',
+                err=e, fix=self._fix_line())) from e
 
     @api.model
     @_friendly
