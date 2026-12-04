@@ -19,4 +19,4 @@ python scripts/build_release.py        # builds dist/fs_crew-<version>.zip and .
 odoo-bin -d test -i fs_crew --test-tags /fs_crew --stop-after-init
 ```
 
-Releases: bump `version` in `fs_crew/__manifest__.py`, merge, then push a tag `vX.Y.Z`. The `release` workflow builds and publishes the zip and its checksum.
+Releases: raise `version` in `fs_crew/__manifest__.py` and merge to `main`. The `Release` workflow sees there is no release for that version yet, builds the zip and checksum, and publishes `vX.Y.Z`.
