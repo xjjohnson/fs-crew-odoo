@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_food_root" name="Food" parent="fs_crew.menu_fs_crew_root" sequence="50"/>
+    <record id="food_kitchen_check_list" model="ir.ui.view">
+        <field name="name">fs_crew.food.kitchen.check.list</field>
+        <field name="model">fs_crew.food.kitchen.check</field>
+        <field name="arch" type="xml"><list string="Kitchen checks" editable="top" decoration-danger="out_of_range"><field name="date"/><field name="user_id"/><field name="fridge_temp"/><field name="freezer_temp"/><field name="surfaces_clean"/><field name="hands_ok"/><field name="out_of_range"/><field name="notes"/></list></field>
+    </record>
+    <record id="food_kitchen_check_graph" model="ir.ui.view">
+        <field name="name">fs_crew.food.kitchen.check.graph</field>
+        <field name="model">fs_crew.food.kitchen.check</field>
+        <field name="arch" type="xml"><graph string="Kitchen checks" type="line"><field name="date" interval="day"/><field name="fridge_temp" type="measure"/></graph></field>
+    </record>
+    <record id="action_food_kitchen_check" model="ir.actions.act_window">
+        <field name="name">Kitchen checks</field>
+        <field name="res_model">fs_crew.food.kitchen.check</field>
+        <field name="view_mode">list,graph</field>
+    </record>
+    <menuitem id="menu_food_kitchen_check" name="Kitchen checks" parent="menu_food_root" action="action_food_kitchen_check" sequence="10"/>
+    <record id="food_tasting_list" model="ir.ui.view">
+        <field name="name">fs_crew.food.tasting.list</field>
+        <field name="model">fs_crew.food.tasting</field>
+        <field name="arch" type="xml"><list string="Tastings" editable="top"><field name="date"/><field name="user_id"/><field name="product_id"/><field name="production_id"/><field name="what"/><field name="score"/><field name="comment"/></list></field>
+    </record>
+    <record id="food_tasting_graph" model="ir.ui.view">
+        <field name="name">fs_crew.food.tasting.graph</field>
+        <field name="model">fs_crew.food.tasting</field>
+        <field name="arch" type="xml"><graph string="Tastings" type="bar"><field name="date" interval="day"/><field name="score" type="measure"/></graph></field>
+    </record>
+    <record id="action_food_tasting" model="ir.actions.act_window">
+        <field name="name">Tastings</field>
+        <field name="res_model">fs_crew.food.tasting</field>
+        <field name="view_mode">list,graph</field>
+    </record>
+    <menuitem id="menu_food_tasting" name="Tastings" parent="menu_food_root" action="action_food_tasting" sequence="20"/>
+    <record id="food_shelf_check_list" model="ir.ui.view">
+        <field name="name">fs_crew.food.shelf.check.list</field>
+        <field name="model">fs_crew.food.shelf.check</field>
+        <field name="arch" type="xml"><list string="Shelf-life checks" editable="top"><field name="date"/><field name="user_id"/><field name="product_id"/><field name="lot_id"/><field name="result"/><field name="notes"/></list></field>
+    </record>
+    <record id="action_food_shelf_check" model="ir.actions.act_window">
+        <field name="name">Shelf-life checks</field>
+        <field name="res_model">fs_crew.food.shelf.check</field>
+        <field name="view_mode">list</field>
+    </record>
+    <menuitem id="menu_food_shelf_check" name="Shelf-life checks" parent="menu_food_root" action="action_food_shelf_check" sequence="30"/>
+    <record id="food_test_batch_list" model="ir.ui.view">
+        <field name="name">fs_crew.food.test.batch.list</field>
+        <field name="model">fs_crew.food.test.batch</field>
+        <field name="arch" type="xml"><list string="Test batches" editable="top"><field name="date"/><field name="user_id"/><field name="bom_id"/><field name="product_tmpl_id"/><field name="result"/><field name="notes"/></list></field>
+    </record>
+    <record id="action_food_test_batch" model="ir.actions.act_window">
+        <field name="name">Test batches</field>
+        <field name="res_model">fs_crew.food.test.batch</field>
+        <field name="view_mode">list</field>
+    </record>
+    <menuitem id="menu_food_test_batch" name="Test batches" parent="menu_food_root" action="action_food_test_batch" sequence="40"/>
+    <record id="food_batch_step_list" model="ir.ui.view">
+        <field name="name">fs_crew.food.batch.step.list</field>
+        <field name="model">fs_crew.food.batch.step</field>
+        <field name="arch" type="xml"><list string="Batch steps done" editable="top"><field name="date"/><field name="user_id"/><field name="production_id"/><field name="step"/></list></field>
+    </record>
+    <record id="action_food_batch_step" model="ir.actions.act_window">
+        <field name="name">Batch steps done</field>
+        <field name="res_model">fs_crew.food.batch.step</field>
+        <field name="view_mode">list</field>
+    </record>
+    <menuitem id="menu_food_batch_step" name="Batch steps done" parent="menu_food_root" action="action_food_batch_step" sequence="50"/>
+    <record id="food_order_feedback_list" model="ir.ui.view">
+        <field name="name">fs_crew.food.order.feedback.list</field>
+        <field name="model">fs_crew.food.order.feedback</field>
+        <field name="arch" type="xml"><list string="Order feedback" editable="top"><field name="date"/><field name="sale_order_id"/><field name="partner_id"/><field name="stars"/><field name="comment"/><field name="user_id"/></list></field>
+    </record>
+    <record id="food_order_feedback_graph" model="ir.ui.view">
+        <field name="name">fs_crew.food.order.feedback.graph</field>
+        <field name="model">fs_crew.food.order.feedback</field>
+        <field name="arch" type="xml"><graph string="Order feedback" type="bar"><field name="date" interval="day"/><field name="stars" type="measure"/></graph></field>
+    </record>
+    <record id="action_food_order_feedback" model="ir.actions.act_window">
+        <field name="name">Order feedback</field>
+        <field name="res_model">fs_crew.food.order.feedback</field>
+        <field name="view_mode">list,graph</field>
+    </record>
+    <menuitem id="menu_food_order_feedback" name="Order feedback" parent="menu_food_root" action="action_food_order_feedback" sequence="60"/>
+    <record id="food_recipe_version_list" model="ir.ui.view">
+        <field name="name">fs_crew.food.recipe.version.list</field>
+        <field name="model">fs_crew.food.recipe.version</field>
+        <field name="arch" type="xml"><list string="Recipe changes" editable="top"><field name="date"/><field name="user_id"/><field name="product_tmpl_id"/><field name="old_bom_id"/><field name="new_bom_id"/><field name="reason"/></list></field>
+    </record>
+    <record id="action_food_recipe_version" model="ir.actions.act_window">
+        <field name="name">Recipe changes</field>
+        <field name="res_model">fs_crew.food.recipe.version</field>
+        <field name="view_mode">list</field>
+    </record>
+    <menuitem id="menu_food_recipe_version" name="Recipe changes" parent="menu_food_root" action="action_food_recipe_version" sequence="70"/>
+    <record id="food_event_note_list" model="ir.ui.view">
+        <field name="name">fs_crew.food.event.note.list</field>
+        <field name="model">fs_crew.food.event.note</field>
+        <field name="arch" type="xml"><list string="Event notes" editable="top"><field name="date"/><field name="user_id"/><field name="event"/><field name="key"/><field name="value"/></list></field>
+    </record>
+    <record id="action_food_event_note" model="ir.actions.act_window">
+        <field name="name">Event notes</field>
+        <field name="res_model">fs_crew.food.event.note</field>
+        <field name="view_mode">list</field>
+    </record>
+    <menuitem id="menu_food_event_note" name="Event notes" parent="menu_food_root" action="action_food_event_note" sequence="80"/>
+    <record id="food_checklist_step_list" model="ir.ui.view">
+        <field name="name">fs_crew.food.checklist.step.list</field>
+        <field name="model">fs_crew.food.checklist.step</field>
+        <field name="arch" type="xml"><list string="Batch checklist" editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="product_tmpl_ids" widget="many2many_tags"/><field name="active" column_invisible="1"/></list></field>
+    </record>
+    <record id="action_food_checklist_step" model="ir.actions.act_window">
+        <field name="name">Batch checklist</field>
+        <field name="res_model">fs_crew.food.checklist.step</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html"><p>The steps the app shows on each batch, in order. While this list is empty the app keeps its built-in steps.</p></field>
+    </record>
+    <menuitem id="menu_food_checklist_step" name="Batch checklist" parent="menu_food_root" action="action_food_checklist_step" sequence="5"
+              groups="fs_crew.group_owner,base.group_system"/>
+
+    <record id="food_sale_order_form" model="ir.ui.view">
+        <field name="name">sale.order.form.fs_crew_food</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Delivered and feedback" name="fs_crew_food">
+                    <group>
+                        <group><field name="fs_crew_delivered_at"/><field name="fs_crew_delivered_by_id"/><field name="fs_crew_picked_up"/></group>
+                    </group>
+                    <field name="fs_crew_feedback_ids" readonly="1"><list><field name="date"/><field name="stars"/><field name="comment"/><field name="user_id"/></list></field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
