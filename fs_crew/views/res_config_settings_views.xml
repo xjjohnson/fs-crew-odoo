@@ -92,6 +92,12 @@
                         <setting string="Customer types" help="One per line, in order.">
                             <field name="fs_crew_customer_types"/>
                         </setting>
+                        <setting string="Industry" help="Which tool packs the app turns on.">
+                            <field name="fs_crew_industry"/>
+                        </setting>
+                        <setting string="Discount presets" help="Quick discounts offered on a ticket, in percent, separated by commas.">
+                            <field name="fs_crew_discount_presets" placeholder="5, 10, 15"/>
+                        </setting>
                         <setting string="Company logo" help="Use the Odoo company logo in the app.">
                             <field name="fs_crew_use_odoo_logo"/>
                         </setting>
