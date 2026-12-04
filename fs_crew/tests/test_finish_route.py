@@ -1,6 +1,7 @@
 from unittest import mock
 
 from odoo.tests import HttpCase, tagged
+from odoo.tools import mute_logger
 
 
 @tagged('post_install', '-at_install', 'fs_crew')
@@ -28,7 +29,8 @@ class TestFinishRoute(HttpCase):
     def test_failure_is_reported_not_raised(self):
         self.authenticate('admin', 'admin')
         with mock.patch.object(type(self.env['fs_crew.updater']), '_state_name', lambda self: 'finish'), \
-                mock.patch.object(type(self.env['fs_crew.updater']), 'finish_update', side_effect=ValueError('boom')):
+                mock.patch.object(type(self.env['fs_crew.updater']), 'finish_update', side_effect=ValueError('boom')), \
+                mute_logger('odoo.addons.fs_crew.controllers.main'):
             res = self._call()
         self.assertFalse(res['ok'])
         self.assertIn('boom', res['error'])
