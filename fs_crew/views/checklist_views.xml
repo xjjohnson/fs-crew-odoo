@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fs_crew_checklist_item_list" model="ir.ui.view">
+        <field name="name">fs_crew.checklist.item.list</field>
+        <field name="model">fs_crew.checklist.item</field>
+        <field name="arch" type="xml">
+            <list string="Inspection checklist" editable="bottom" default_order="section, sequence">
+                <header>
+                    <button name="fs_crew_fill_standard" type="object" string="Fill in the standard checklist" display="always"
+                            confirm="Add the standard checklist to every part that is still empty? Parts that already have lines are not changed."/>
+                </header>
+                <field name="sequence" widget="handle"/>
+                <field name="section"/>
+                <field name="code" readonly="id"/>
+                <field name="name"/>
+                <field name="scale"/>
+                <field name="pro"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+    <record id="fs_crew_checklist_item_search" model="ir.ui.view">
+        <field name="name">fs_crew.checklist.item.search</field>
+        <field name="model">fs_crew.checklist.item</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="code"/>
+                <filter name="archived" string="Hidden lines" domain="[('active', '=', False)]"/>
+                <group><filter name="by_section" string="Part of the checklist" context="{'group_by': 'section'}"/></group>
+            </search>
+        </field>
+    </record>
+    <record id="action_fs_crew_checklist_item" model="ir.actions.act_window">
+        <field name="name">Inspection checklist</field>
+        <field name="res_model">fs_crew.checklist.item</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="fs_crew_checklist_maker_list" model="ir.ui.view">
+        <field name="name">fs_crew.checklist.maker.list</field>
+        <field name="model">fs_crew.checklist.maker</field>
+        <field name="arch" type="xml">
+            <list editable="bottom"><field name="sequence" widget="handle"/><field name="kind"/><field name="name"/></list>
+        </field>
+    </record>
+    <record id="action_fs_crew_checklist_maker" model="ir.actions.act_window">
+        <field name="name">Door and opener makers</field>
+        <field name="res_model">fs_crew.checklist.maker</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="fs_crew_checklist_rating_list" model="ir.ui.view">
+        <field name="name">fs_crew.checklist.rating.list</field>
+        <field name="model">fs_crew.checklist.rating</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="false" delete="false"><field name="key"/><field name="name"/><field name="points"/></list>
+        </field>
+    </record>
+    <record id="action_fs_crew_checklist_rating" model="ir.actions.act_window">
+        <field name="name">Answers and points</field>
+        <field name="res_model">fs_crew.checklist.rating</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_fs_crew_checklist" name="Inspection checklist" parent="menu_fs_crew_root" sequence="40"
+              groups="fs_crew.group_owner,base.group_system"/>
+    <menuitem id="menu_fs_crew_checklist_items" name="Checklist lines" parent="menu_fs_crew_checklist" action="action_fs_crew_checklist_item" sequence="10"/>
+    <menuitem id="menu_fs_crew_checklist_makers" name="Door and opener makers" parent="menu_fs_crew_checklist" action="action_fs_crew_checklist_maker" sequence="20"/>
+    <menuitem id="menu_fs_crew_checklist_ratings" name="Answers and points" parent="menu_fs_crew_checklist" action="action_fs_crew_checklist_rating" sequence="30"/>
+</odoo>

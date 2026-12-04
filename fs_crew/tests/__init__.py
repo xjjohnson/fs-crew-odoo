@@ -6,3 +6,4 @@ from . import test_owner_settings
 from . import test_requests
 from . import test_catch_up
 from . import test_push
+from . import test_checklist
