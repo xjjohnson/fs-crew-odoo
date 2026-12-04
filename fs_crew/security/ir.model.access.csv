@@ -1,18 +1,3 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_plan_user,fs_crew.maintenance.plan user,model_fs_crew_maintenance_plan,base.group_user,1,0,0,0
-access_plan_owner,fs_crew.maintenance.plan owner,model_fs_crew_maintenance_plan,group_owner,1,1,1,1
-access_plan_admin,fs_crew.maintenance.plan admin,model_fs_crew_maintenance_plan,base.group_system,1,1,1,1
-access_reminder_log_admin,fs_crew.reminder.log admin,model_fs_crew_reminder_log,base.group_system,1,1,1,1
-access_reminder_log_owner,fs_crew.reminder.log owner,model_fs_crew_reminder_log,group_owner,1,0,0,0
-access_business_settings_owner,fs_crew.business.settings owner,model_fs_crew_business_settings,group_owner,1,1,1,1
-access_business_settings_admin,fs_crew.business.settings admin,model_fs_crew_business_settings,base.group_system,1,1,1,1
-access_repair_offer_user,fs_crew.repair.offer user,model_fs_crew_repair_offer,base.group_user,1,0,1,0
-access_repair_offer_sales,fs_crew.repair.offer sales,model_fs_crew_repair_offer,group_sales,1,1,1,0
-access_repair_offer_office,fs_crew.repair.offer office,model_fs_crew_repair_offer,group_office,1,1,1,0
-access_repair_offer_owner,fs_crew.repair.offer owner,model_fs_crew_repair_offer,group_owner,1,1,1,1
-access_repair_offer_admin,fs_crew.repair.offer admin,model_fs_crew_repair_offer,base.group_system,1,1,1,1
-access_catch_up_admin,fs_crew.catch.up admin,model_fs_crew_catch_up,base.group_system,1,1,1,1
 access_push_device_admin,fs_crew.push.device admin,model_fs_crew_push_device,base.group_system,1,1,1,1
 access_request_once_admin,fs_crew.request.once admin,model_fs_crew_request_once,base.group_system,1,0,0,1
-access_app_setting_owner,fs_crew.app.setting owner,model_fs_crew_app_setting,group_owner,1,1,1,1
-access_app_setting_admin,fs_crew.app.setting admin,model_fs_crew_app_setting,base.group_system,1,1,1,1

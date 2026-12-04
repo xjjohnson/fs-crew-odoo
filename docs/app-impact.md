@@ -1,0 +1,8 @@
+# What changed for the apps
+
+## 1.0.0 (fresh start)
+Calls that **stay**: `get_status`, `fs_crew_my_access` (shorter answer: no `can` block), `fs_crew_create_once` (now any model, normal rights), `fs_crew_register_device`, `fs_crew_unregister_device`.
+
+Calls that are **gone**: `fs_crew_roles`, `fs_crew_roles_of`, `fs_crew_set_roles`, `fs_crew_business`, `fs_crew_save_business`, `fs_crew_plans`, `fs_crew_save_plan`, `fs_crew_settings`, `fs_crew_save_setting`, `get_capabilities`, `fs_crew_offer_once`, `fs_crew_find`, `fs_crew_warranties_ending`, `fs_crew_my_truck`, `fs_crew_truck_for_person`, the warranty fields, and every `food_*` call. The features `business_settings`, `maintenance_plans`, `reminders`, `owner_settings`, `role_text`, `repair_offers`, `app_ids`, `equipment_warranty`, `truck`, `capabilities`, `settings`, `set_roles`, `save_plans` and all `food_*` no longer appear in `features`. Apps must use their own path for these, which they had before the add-on.
+
+Each app was asked to state its case for anything it wants back: tech app issue and food app issue linked from the add-on pull request.

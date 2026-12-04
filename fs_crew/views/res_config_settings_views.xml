@@ -9,7 +9,7 @@
             <xpath expr="//form" position="inside">
                 <app data-string="FS Crew" string="FS Crew" name="fs_crew" groups="base.group_system">
                     <block title="Version and updates" name="fs_crew_update">
-                        <setting string="Installed version" help="Updates come from the FS Crew releases on GitHub. (0.1.1 update test: if you can read this sentence, the update was applied.)">
+                        <setting string="Installed version" help="Updates come from the FS Crew releases on GitHub.">
                             <div class="content-group">
                                 <div class="mt8">
                                     <strong>Installed: <field name="fs_crew_running" class="oe_inline"/></strong>
@@ -64,46 +64,8 @@
                             <div class="mt8"><button name="action_fs_crew_link_groups" type="object" string="Re-check links to installed apps" class="btn btn-link"/></div>
                         </setting>
                     </block>
-                    <block title="Business settings" name="fs_crew_business">
-                        <setting string="Payment handles" help="Shown to customers on tickets. No card payments.">
-                            <div class="content-group">
-                                <div class="row mt8"><label class="col-lg-3" string="Cash App" for="fs_crew_cashtag"/><field name="fs_crew_cashtag"/></div>
-                                <div class="row"><label class="col-lg-3" string="Venmo" for="fs_crew_venmo"/><field name="fs_crew_venmo"/></div>
-                                <div class="row"><label class="col-lg-3" string="Zelle" for="fs_crew_zelle"/><field name="fs_crew_zelle"/></div>
-                            </div>
-                        </setting>
-                        <setting string="Review link" help="Where customers leave a review (Google, Yelp, Facebook).">
-                            <field name="fs_crew_review_url"/>
-                        </setting>
-                        <setting string="Pre-written texts" help="Blank means the app's standard wording. Nothing is sent automatically.">
-                            <div class="content-group">
-                                <div class="row mt8"><label class="col-lg-3" string="On my way" for="fs_crew_text_on_my_way"/><field name="fs_crew_text_on_my_way"/></div>
-                                <div class="row"><label class="col-lg-3" string="Arrival time" for="fs_crew_text_eta"/><field name="fs_crew_text_eta"/></div>
-                                <div class="row"><label class="col-lg-3" string="Confirmation" for="fs_crew_text_confirm"/><field name="fs_crew_text_confirm"/></div>
-                                <div class="row"><label class="col-lg-3" string="Review request" for="fs_crew_text_review"/><field name="fs_crew_text_review"/></div>
-                            </div>
-                        </setting>
-                        <setting string="Ticket headings" help="Blank means the standard wording.">
-                            <div class="content-group">
-                                <div class="row mt8"><label class="col-lg-3" string="Plan" for="fs_crew_plan_heading"/><field name="fs_crew_plan_heading"/></div>
-                                <div class="row"><label class="col-lg-3" string="Payments" for="fs_crew_payments_heading"/><field name="fs_crew_payments_heading"/></div>
-                            </div>
-                        </setting>
-                        <setting string="Customer types" help="One per line, in order.">
-                            <field name="fs_crew_customer_types"/>
-                        </setting>
-                        <setting string="Industry" help="Which tool packs the app turns on.">
-                            <field name="fs_crew_industry"/>
-                        </setting>
-                        <setting string="Discount presets" help="Quick discounts offered on a ticket, in percent, separated by commas.">
-                            <field name="fs_crew_discount_presets" placeholder="5, 10, 15"/>
-                        </setting>
-                        <setting string="Company logo" help="Use the Odoo company logo in the app.">
-                            <field name="fs_crew_use_odoo_logo"/>
-                        </setting>
-                    </block>
                     <block title="Push messages" name="fs_crew_push">
-                        <setting string="Push messages to phones" help="Reminders also show up as a message on the person's phone. Needs a Firebase project (Project settings > Service accounts > Generate new private key). Messages go from your Odoo straight to Google; nothing passes through anyone else.">
+                        <setting string="Push messages to phones" help="Sends messages to the phones of people signed in to the app. Needs a Firebase project (Project settings > Service accounts > Generate new private key). Messages go from your Odoo straight to Google; nothing passes through anyone else.">
                             <field name="fs_crew_push_on"/>
                             <div class="content-group mt8">
                                 <div class="text-muted"><field name="fs_crew_fcm_status" class="oe_inline"/> <field name="fs_crew_push_devices" class="oe_inline"/> phone(s) registered.</div>
@@ -112,16 +74,6 @@
                                     <button name="action_fs_crew_push_test" type="object" string="Send a test to my phone" class="btn btn-link"/>
                                     <button name="action_fs_crew_push_remove_key" type="object" string="Remove the saved key" class="btn btn-link" confirm="Remove the saved Firebase key and turn push off?"/>
                                 </div>
-                            </div>
-                        </setting>
-                    </block>
-                    <block title="Nightly reminders" name="fs_crew_reminders">
-                        <setting string="Make to-dos each night" help="Odoo makes the to-dos itself, even when nobody is logged in. Each one is made once. Nothing is texted or emailed to customers. Old invoices are not swept up: only ones that just reached the follow-up date.">
-                            <field name="fs_crew_reminders_on"/>
-                            <div class="content-group" invisible="not fs_crew_reminders_on">
-                                <div class="row mt8"><label class="col-lg-4" string="Follow up after (months)" for="fs_crew_followup_months"/><field name="fs_crew_followup_months"/></div>
-                                <div class="row"><label class="col-lg-4" string="Warranty notice (days)" for="fs_crew_warranty_notice_days"/><field name="fs_crew_warranty_notice_days"/></div>
-                                <div class="row"><label class="col-lg-4" string="Reminders go to" for="fs_crew_reminder_user_id"/><field name="fs_crew_reminder_user_id"/></div>
                             </div>
                         </setting>
                     </block>

@@ -12,7 +12,7 @@ from odoo.tests import TransactionCase, tagged
 
 REAL_ADDON = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(REAL_ADDON)
-MODULES = [m for m in ('fs_crew', 'fs_crew_fieldservice') if os.path.isdir(os.path.join(REPO, m))]
+MODULES = ['fs_crew']
 NEW = '9.9.0'  # a version newer than anything real
 
 
@@ -40,6 +40,15 @@ def make_zip(version=NEW, mutate=None, top='fs_crew'):
                 z.write(full, os.path.relpath(full, tmp))
     shutil.rmtree(tmp)
     return buf.getvalue()
+
+
+def add_extra(core, version=NEW):
+    """Puts a second FS Crew module folder next to the core one inside a staged release."""
+    new = os.path.join(os.path.dirname(core), 'fs_crew_extra')
+    os.makedirs(new, exist_ok=True)
+    open(os.path.join(new, '__init__.py'), 'w').close()
+    with open(os.path.join(new, '__manifest__.py'), 'w') as f:
+        f.write("{'name': 'Extra', 'version': '19.0.%s', 'depends': ['fs_crew'], 'license': 'LGPL-3', 'data': []}" % version)
 
 
 @tagged('post_install', '-at_install', 'fs_crew')
@@ -103,7 +112,7 @@ class TestUpdater(TransactionCase):
 
     def test_bad_xml(self):
         def m(d):
-            with open(os.path.join(d, 'views', 'maintenance_plan_views.xml'), 'w') as f:
+            with open(os.path.join(d, 'views', 'res_config_settings_views.xml'), 'w') as f:
                 f.write('<odoo><oops></odoo>')
         self.assertRefused(make_zip(mutate=m), 'XML')
 
@@ -168,14 +177,7 @@ class TestUpdater(TransactionCase):
         self.assertFalse(os.path.isdir(os.path.join(self.U._updates_dir(), 'previous', 'fs_crew_extra')))
 
     def test_mixed_versions_refused(self):
-        def skew(core):
-            other = os.path.join(os.path.dirname(core), 'fs_crew_fieldservice', '__manifest__.py')
-            if os.path.exists(other):
-                s = open(other).read().replace('19.0.' + NEW, '19.0.8.8.8')
-                open(other, 'w').write(s)
-        if 'fs_crew_fieldservice' not in MODULES:
-            self.skipTest('needs the second module')
-        self.assertRefused(make_zip(NEW, mutate=skew), 'share one version')
+        self.assertRefused(make_zip(NEW, mutate=lambda core: add_extra(core, '8.8.8')), 'share one version')
 
     def test_failed_swap_puts_old_folder_back(self):
         self.serve(make_zip(NEW))
@@ -184,7 +186,7 @@ class TestUpdater(TransactionCase):
 
         def flaky(src, dst):
             calls.append((src, dst))
-            if src.endswith('staging/fs_crew_fieldservice') or src.endswith('staging/fs_crew'):
+            if src.endswith('staging/fs_crew_extra') or src.endswith('staging/fs_crew'):
                 raise OSError('disk full')
             return real_rename(src, dst)
         with mock.patch('os.rename', flaky):
@@ -194,12 +196,10 @@ class TestUpdater(TransactionCase):
         self.assertEqual(self.disk_version(), self.running)
 
     def test_failure_on_second_folder_restores_the_first(self):
-        if 'fs_crew_fieldservice' not in MODULES:
-            self.skipTest('needs the second module')
-        live2 = os.path.join(self.addons, 'fs_crew_fieldservice')
+        live2 = os.path.join(self.addons, 'fs_crew_extra')
         os.makedirs(live2, exist_ok=True)
         open(os.path.join(live2, 'marker.txt'), 'w').write('old')
-        self.serve(make_zip(NEW))
+        self.serve(make_zip(NEW, mutate=add_extra))
         real_rename = os.rename
 
         def deny(src, dst):
@@ -215,12 +215,12 @@ class TestUpdater(TransactionCase):
         self.assertFalse(os.path.isdir(os.path.join(self.U._updates_dir(), 'staging')))
 
     def test_a_folder_odoo_cannot_write_is_caught_first(self):
-        live2 = os.path.join(self.addons, 'fs_crew_fieldservice')
+        live2 = os.path.join(self.addons, 'fs_crew_extra')
         os.makedirs(live2, exist_ok=True)
         real_access = os.access
         with mock.patch('os.access', lambda p, m, *a, **k: False if str(p).startswith(live2) else real_access(p, m, *a, **k)):
             problem = self.U._writable_problem()
-        self.assertIn('fs_crew_fieldservice', problem)
+        self.assertIn('fs_crew_extra', problem)
         self.assertIn('chown', problem)
 
     def test_only_admins(self):

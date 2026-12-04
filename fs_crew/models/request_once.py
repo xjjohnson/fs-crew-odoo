@@ -4,7 +4,7 @@ from datetime import timedelta
 import psycopg2
 
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import UserError
 
 KEEP_DAYS = 30
 
@@ -13,8 +13,7 @@ class FsCrewRequestOnce(models.Model):
     """Remembers each request id an app sent, with the answer it got, so a repeated call (the phone's offline
     queue resending after a lost reply) gets the first answer back and does nothing more. Kept for 30 days.
 
-    Any FS Crew call can use it: wrap the work in `self.env['fs_crew.request.once']._run_once(request_id, what, fn)`.
-    Not tied to Field Service (unlike the app id on jobs and equipment)."""
+    Any call can use it: wrap the work in `self.env['fs_crew.request.once']._run_once(request_id, what, fn)`."""
     _name = 'fs_crew.request.once'
     _description = 'FS Crew request already done'
     _order = 'id desc'
@@ -62,11 +61,11 @@ class FsCrewRequestOnce(models.Model):
 
     @api.model
     def fs_crew_create_once(self, request_id, model, vals):
-        """For records that have no call of their own: creates one `model` record from `vals` as the signed-in user
-        (their normal Odoo rights apply). Repeats return the first record. Returns {'id', 'created'}.
-        Only FS Crew models (fs_crew.*) can be made this way."""
-        if not isinstance(model, str) or not model.startswith('fs_crew.') or model not in self.env:
-            raise AccessError(self.env._('Records of this kind cannot be made here.'))
+        """Creates one `model` record from `vals` as the signed-in user (their normal Odoo rights apply, so this
+        gives no extra power). A repeat with the same request id returns the first record and creates nothing.
+        Returns {'id', 'created'}."""
+        if not isinstance(model, str) or model not in self.env or self.env[model]._transient:
+            raise UserError(self.env._('Records of this kind cannot be made here.'))
         state = {'created': False}
 
         def make():

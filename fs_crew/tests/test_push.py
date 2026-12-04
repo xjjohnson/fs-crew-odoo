@@ -109,18 +109,6 @@ class TestPush(TransactionCase):
             self.Dev.with_user(self.user).fs_crew_register_device('tok-ok')
             self.assertEqual(self.Push.notify_users(self.user, 'x'), 0)
 
-    def test_reminder_sends_a_push(self):
-        self._on()
-        self.Dev.with_user(self.user).fs_crew_register_device('tok-R')
-        company = self.env.company
-        company.fs_crew_reminder_user_id = self.user
-        partner = self.env['res.partner'].create({'name': 'Cust'})
-        sent = []
-        with self._post(sent):
-            made = self.env['fs_crew.reminder']._todo(company, partner, 'test', 'k1', 'Follow up: INV/1', 'Call them')
-        self.assertTrue(made)
-        self.assertTrue(any(u == push_mod.SEND_URL % 'demo-proj' for u, _ in sent))
-
     def test_test_message_is_admin_only(self):
         with self.assertRaises(AccessError):
             self.Push.with_user(self.user).send_test()
