@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.11.0
+- **One-call actions for the food app** (FS Crew Food), each one all-or-nothing and never done twice (a request id is required): receive and bill (receive, make and post the vendor bill, pay it), deliver and pay (finish the delivery, invoice, pay), apply a count, move stock, save a photo. Odoo works out prices, taxes and amounts.
+- **Summary numbers for the food app** (read only): today, badge counts, shopping list for planned batches, recall trace for a batch number, sales report, margin report (Owner only).
+- The Owner role also gets Odoo's product manager rights on the food Odoo, so the Owner can edit products.
 - **New part: FS Crew Food** (`fs_crew_food`), for the food business's Odoo only (needs Manufacturing, Sales, Purchase, Inventory and Invoicing; install it from Apps). The garage Odoo is not affected. Nothing old is copied or changed: the food app's older notes and surveys stay where they are.
   - Real records instead of tagged notes: batch steps ticked (who, when), Delivered on a sale order (also finishes the Odoo delivery so stock leaves), order feedback (stars and a comment), recipe changes, event notes.
   - Kitchen logs as real records with lists and graphs (FS Crew > Food): kitchen checks, tastings, shelf-life checks, test batches; and the batch checklist owned by the add-on. An optional to-do for the Owner when a fridge or freezer reading is out of range (app setting, off until switched on).
