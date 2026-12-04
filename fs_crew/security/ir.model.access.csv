@@ -4,3 +4,5 @@ access_plan_owner,fs_crew.maintenance.plan owner,model_fs_crew_maintenance_plan,
 access_plan_admin,fs_crew.maintenance.plan admin,model_fs_crew_maintenance_plan,base.group_system,1,1,1,1
 access_reminder_log_admin,fs_crew.reminder.log admin,model_fs_crew_reminder_log,base.group_system,1,1,1,1
 access_reminder_log_owner,fs_crew.reminder.log owner,model_fs_crew_reminder_log,group_owner,1,0,0,0
+access_business_settings_owner,fs_crew.business.settings owner,model_fs_crew_business_settings,group_owner,1,1,1,1
+access_business_settings_admin,fs_crew.business.settings admin,model_fs_crew_business_settings,base.group_system,1,1,1,1
