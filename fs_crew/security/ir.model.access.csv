@@ -6,3 +6,16 @@ access_reminder_log_admin,fs_crew.reminder.log admin,model_fs_crew_reminder_log,
 access_reminder_log_owner,fs_crew.reminder.log owner,model_fs_crew_reminder_log,group_owner,1,0,0,0
 access_business_settings_owner,fs_crew.business.settings owner,model_fs_crew_business_settings,group_owner,1,1,1,1
 access_business_settings_admin,fs_crew.business.settings admin,model_fs_crew_business_settings,base.group_system,1,1,1,1
+access_parts_request_user,fs_crew.parts.request user,model_fs_crew_parts_request,base.group_user,1,0,1,0
+access_parts_request_warehouse,fs_crew.parts.request warehouse,model_fs_crew_parts_request,group_warehouse,1,1,1,0
+access_parts_request_owner,fs_crew.parts.request owner,model_fs_crew_parts_request,group_owner,1,1,1,1
+access_parts_request_admin,fs_crew.parts.request admin,model_fs_crew_parts_request,base.group_system,1,1,1,1
+access_parts_line_user,fs_crew.parts.request.line user,model_fs_crew_parts_request_line,base.group_user,1,0,1,0
+access_parts_line_warehouse,fs_crew.parts.request.line warehouse,model_fs_crew_parts_request_line,group_warehouse,1,1,1,1
+access_parts_line_owner,fs_crew.parts.request.line owner,model_fs_crew_parts_request_line,group_owner,1,1,1,1
+access_parts_line_admin,fs_crew.parts.request.line admin,model_fs_crew_parts_request_line,base.group_system,1,1,1,1
+access_repair_offer_user,fs_crew.repair.offer user,model_fs_crew_repair_offer,base.group_user,1,0,1,0
+access_repair_offer_sales,fs_crew.repair.offer sales,model_fs_crew_repair_offer,group_sales,1,1,1,0
+access_repair_offer_office,fs_crew.repair.offer office,model_fs_crew_repair_offer,group_office,1,1,1,0
+access_repair_offer_owner,fs_crew.repair.offer owner,model_fs_crew_repair_offer,group_owner,1,1,1,1
+access_repair_offer_admin,fs_crew.repair.offer admin,model_fs_crew_repair_offer,base.group_system,1,1,1,1

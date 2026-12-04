@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0
+- **Parts requests** as real records (FS Crew > Parts requests): customer, needed-by date, a note, part lines with quantities and a status (Asked, Ordered, Received, Cancelled) that the buyer moves along. `fs_crew.parts.request.fs_crew_create_once(app_id, vals, lines)` never makes a double. Replaces the "Parts request: ..." to-dos once the phone uses it. Nothing is ordered from here.
+- **Repair offers** as real records (FS Crew > Repair offers): a repair found on an inspection that never reached the invoice, with a status (Open, Sold, Declined). The job id and repair id from the phone are unique together, so `fs_crew.repair.offer.fs_crew_offer_once(job_ref, repair_ref, vals)` never makes a double. Replaces the "Offer repair: ..." to-dos and their text marker.
+- The status call lists `parts_requests` and `repair_offers`.
+
 ## 0.5.0
 - **Owners can edit the business settings without being an Odoo administrator.** New menu FS Crew > Business settings (Owners and administrators), and a call for the phone, `res.company.fs_crew_save_business(values)`. Only the FS Crew business settings can be changed (never the company name, address or anything else), only on the user's own company, and only by an Owner or administrator.
 - **"This gives them" text for each role** (`fs_crew_gives` on the role groups) and `res.groups.fs_crew_roles()` for a Team screen: key, name, plain-words text and the Odoo access each role links to on this server.
