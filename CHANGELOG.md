@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+- **Nightly reminders** (off until the owner switches them on, Settings > FS Crew > Nightly reminders). Odoo makes to-dos itself every night: a follow-up call on the customer a set number of months after an invoice (only invoices that just reached that date, never old history), and a heads-up before an equipment warranty ends. Each to-do is made once (a log table, so finishing or deleting one never brings it back). They go to a chosen person, else the first Owner, else the Odoo administrator. Nothing is texted or emailed to customers. The status call lists `reminders`; the business call returns `remindersOn`, `followUpMonths`, `warrantyNoticeDays`.
+- The update buttons now show our own errors as a short notice instead of an "Oops! Odoo Server Error" box.
+
 ## 0.3.0
 - **Equipment warranty** (in `fs_crew_fieldservice`): real fields on equipment for warranty start, parts months, labor days, the two end dates (worked out, or set by hand) and where the warranty came from, with a section on the equipment form, and "Under warranty" and "Warranty ends in 30 days" filters. `fs_crew_warranties_ending(days)` lists what is ending, for reminders and reports. Nothing is written to existing equipment; old notes-based warranties stay as they are.
 - The status call lists `equipment_warranty` as a feature.

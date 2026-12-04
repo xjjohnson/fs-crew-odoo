@@ -93,6 +93,16 @@
                             <field name="fs_crew_use_odoo_logo"/>
                         </setting>
                     </block>
+                    <block title="Nightly reminders" name="fs_crew_reminders">
+                        <setting string="Make to-dos each night" help="Odoo makes the to-dos itself, even when nobody is logged in. Each one is made once. Nothing is texted or emailed to customers. Old invoices are not swept up: only ones that just reached the follow-up date.">
+                            <field name="fs_crew_reminders_on"/>
+                            <div class="content-group" invisible="not fs_crew_reminders_on">
+                                <div class="row mt8"><label class="col-lg-4" string="Follow up after (months)" for="fs_crew_followup_months"/><field name="fs_crew_followup_months"/></div>
+                                <div class="row"><label class="col-lg-4" string="Warranty notice (days)" for="fs_crew_warranty_notice_days"/><field name="fs_crew_warranty_notice_days"/></div>
+                                <div class="row"><label class="col-lg-4" string="Reminders go to" for="fs_crew_reminder_user_id"/><field name="fs_crew_reminder_user_id"/></div>
+                            </div>
+                        </setting>
+                    </block>
                 </app>
             </xpath>
         </field>

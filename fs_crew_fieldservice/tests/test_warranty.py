@@ -46,3 +46,23 @@ class TestWarranty(TransactionCase):
         with mute_logger('odoo.sql_db'), self.assertRaises(Exception):
             with self.env.cr.savepoint():
                 self._equip(fs_crew_parts_months=-1)
+
+
+@tagged('post_install', '-at_install', 'fs_crew')
+class TestWarrantyReminders(TransactionCase):
+
+    def test_warranty_todo_once_per_end_date(self):
+        company = self.env.company
+        company.write({'fs_crew_reminders_on': True, 'fs_crew_warranty_notice_days': 30, 'fs_crew_followup_months': 0})
+        today = fields.Date.today()
+        soon = self.env['fsm.equipment'].create({'name': 'Opener', 'fs_crew_parts_end': today + relativedelta(days=10)})
+        self.env['fsm.equipment'].create({'name': 'Far', 'fs_crew_parts_end': today + relativedelta(days=200)})
+        Rem = self.env['fs_crew.reminder']
+        self.assertEqual(Rem.run(), 1)
+        self.assertEqual(Rem.run(), 0)
+        acts = self.env['mail.activity'].search([('res_model', '=', 'fsm.equipment'), ('res_id', '=', soon.id)])
+        self.assertEqual(len(acts), 1)
+        self.assertEqual(acts.date_deadline, soon.fs_crew_parts_end)
+        # a new end date later (warranty extended) is a new reminder
+        soon.fs_crew_parts_end = today + relativedelta(days=20)
+        self.assertEqual(Rem.run(), 1)
