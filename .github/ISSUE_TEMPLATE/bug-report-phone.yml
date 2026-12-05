@@ -1,0 +1,84 @@
+name: "Bug: phone (tech) app"
+description: "Something in the add-on or between the app and the add-on is not working."
+title: "[bug phone app] "
+labels: ["bug", "from-phone-app"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This repo is public. Never paste keys, passwords, tokens or customer data.** Blank out names, phone numbers and addresses in any error text.
+        Only for problems with the add-on. For something new the add-on should do, use the request form instead.
+  - type: dropdown
+    id: databases
+    attributes:
+      label: Which Odoo database
+      options:
+        - "Garage"
+        - "Food"
+    validations:
+      required: true
+  - type: input
+    id: addon_version
+    attributes:
+      label: Add-on version installed
+      description: "In Odoo: Settings > FS Crew shows it."
+      placeholder: "1.2.0"
+    validations:
+      required: true
+  - type: input
+    id: app_release
+    attributes:
+      label: App release number
+      description: "The release shown in the app (for example 0.5.x or 0.1.x)."
+    validations:
+      required: true
+  - type: textarea
+    id: did
+    attributes:
+      label: What the person did
+      description: "Step by step, in plain words."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What they expected
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened instead
+      description: |
+        Exact error text, or the Odoo log lines around the time it happened. Log tip: Settings > Technical > Logging (turn on developer mode first), or the Odoo server log file; look for lines with ERROR or fs_crew near the time. Trim to the relevant lines.
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: repeatable
+    attributes:
+      label: Does it happen every time?
+      options:
+        - "Every time"
+        - "Sometimes"
+        - "Only once so far"
+    validations:
+      required: true
+  - type: dropdown
+    id: after_update
+    attributes:
+      label: Did it start after an update?
+      options:
+        - "Yes, after an add-on update"
+        - "Yes, after an app update"
+        - "No, it never worked"
+        - "Not sure"
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before you send
+      options:
+        - label: I did not paste keys, passwords, tokens or customer data.
+          required: true

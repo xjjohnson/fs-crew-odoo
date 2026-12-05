@@ -13,4 +13,6 @@ The add-on (github.com/xjjohnson/fs-crew-odoo) only holds what base Odoo and OCA
 - When a release ships, the add-on side comments the release number and what changed (docs/app-impact.md). Read that before changing app code.
 ```
 
+Bugs: use the bug form ("Bug: phone (tech) app" or "Bug: food app"). Give the add-on version (Settings > FS Crew), the Odoo database, steps, expected vs actual with exact error text or Odoo log lines, whether it repeats, and whether it began after an update. No keys or customer data.
+
 Add-on side handling: `docs/issue-workflow.md`.

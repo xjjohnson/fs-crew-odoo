@@ -23,3 +23,6 @@ Apps file requests with the issue form (`.github/ISSUE_TEMPLATE/`): **phone app*
 4. Justin closes the issue.
 
 For verdicts 1, 2 and 4, comment the answer; Justin closes when the app side agrees.
+
+## Bugs
+Bug forms add `bug` plus `from-phone-app` or `from-food-app`. Check it is repeatable and which add-on version, then reproduce on the test server. Fix goes in a normal release; comment the release number and Justin closes.
