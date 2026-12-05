@@ -13,7 +13,7 @@ the OCA modules do not have:
 * Six role groups, a "my access" call and a status call
 * Push messages to phones through the business's own Firebase project (untested)
 """,
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'category': 'Services/Field Service',
     'author': 'FS Crew',
     'website': 'https://github.com/xjjohnson/fs-crew-odoo',

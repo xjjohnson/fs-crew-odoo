@@ -1,5 +1,8 @@
 # What changed for the apps
 
+## 1.2.0
+New field `fs_crew_labor_end` (date, optional) on `fsm.equipment`, only where Field Service is installed. Read and write it like any field; if Odoo says the field does not exist, skip it quietly. Feature `equipment_labor_end`. It is the **labor** end date only; parts or overall warranty dates from an OCA warranty module stay where they are.
+
 ## 1.1.0
 New: `fs_crew.status.fs_crew_food_settings()` -> `{key: value}` for System Parameters starting `food_app.` (prefix kept). Feature `food_settings`. Read only; to change a value an Odoo administrator edits it in Settings > Technical > System Parameters. **Never store secrets under `food_app.`**: every signed-in user can read them.
 
