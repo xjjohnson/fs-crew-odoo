@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.0
+New read-only call `fs_crew.status.fs_crew_food_settings()` for the food app: returns System Parameters whose key starts with `food_app.`. Any signed-in user can read; nothing can be written through it. Listed as feature `food_settings`.
+
 ## 1.0.0
 Fresh start. The add-on was rebuilt small, because everything it did used to work in the apps on base Odoo, and only a few things really need the add-on. The old code (0.1 to 0.12) is on branch `archive/0.12`.
 

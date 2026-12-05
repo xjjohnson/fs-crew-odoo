@@ -9,7 +9,7 @@ class TestBasics(TransactionCase):
         st = self.env['fs_crew.status'].with_user(user).get_status()
         self.assertEqual(st['addon'], 'fs_crew')
         self.assertRegex(st['version'], r'^\d+\.\d+\.\d+$')
-        self.assertEqual(sorted(st['features']), ['access', 'push', 'request_ids', 'roles', 'status', 'updater'])
+        self.assertEqual(sorted(st['features']), ['access', 'food_settings', 'push', 'request_ids', 'roles', 'status', 'updater'])
         self.assertEqual(st['compatible'], 1)
 
     def test_role_groups(self):
@@ -35,3 +35,14 @@ class TestBasics(TransactionCase):
         self.assertEqual(sorted(a['roles']), ['dispatch', 'owner'])
         b = self.env['res.users'].with_user(tech).fs_crew_my_access()
         self.assertEqual((b['roles'], b['isOwner'], b['isAdmin']), (['tech'], False, False))
+
+    def test_food_settings_reads_only_the_food_app_prefix(self):
+        P = self.env['ir.config_parameter'].sudo()
+        P.set_param('food_app.cottage', 'yes')
+        P.set_param('food_app.nutrition.7', '{"cal": 90}')
+        P.set_param('foodapp.other', 'no')
+        P.set_param('xfood_app.other', 'no')
+        P.set_param('database.secret', 'no')
+        user = self.env['res.users'].create({'name': 'Plain', 'login': 'plain2@example.com', 'group_ids': [(6, 0, [self.env.ref('base.group_user').id])]})
+        out = self.env['fs_crew.status'].with_user(user).fs_crew_food_settings()
+        self.assertEqual(out, {'food_app.cottage': 'yes', 'food_app.nutrition.7': '{"cal": 90}'})

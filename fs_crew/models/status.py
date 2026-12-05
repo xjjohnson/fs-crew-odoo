@@ -13,7 +13,7 @@ class FsCrewStatus(models.AbstractModel):
     @api.model
     def _features(self):
         """Feature names this install provides. Other FS Crew modules extend this list."""
-        return ['status', 'updater', 'request_ids', 'roles', 'access', 'push']
+        return ['status', 'updater', 'request_ids', 'roles', 'access', 'push', 'food_settings']
 
     @api.model
     def get_status(self):
@@ -27,3 +27,10 @@ class FsCrewStatus(models.AbstractModel):
             'modules': updater._modules_info(),
             'restart_pending': updater._state_name() in ('restart', 'finish'),
         }
+
+    @api.model
+    def fs_crew_food_settings(self):
+        """Food app settings: System Parameters whose key starts with `food_app.`, read-only, for any signed-in user.
+        Never put secrets under that prefix."""
+        rows = self.env['ir.config_parameter'].sudo().search_read([('key', '=like', 'food\\_app.%')], ['key', 'value'])
+        return {r['key']: r['value'] for r in rows}
