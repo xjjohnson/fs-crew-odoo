@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Read this first - base Odoo, then OCA, then build
+    url: https://github.com/xjjohnson/fs-crew-odoo/blob/main/docs/base-first.md
+    about: The add-on only holds what base Odoo and OCA 19.0 do not have. Check this before filing.

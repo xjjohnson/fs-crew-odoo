@@ -1,0 +1,114 @@
+name: "Request from the food app"
+description: "Ask the FS Crew add-on for something. Fill every required box; requests without a real case get sent back."
+title: "[food app] "
+labels: ["from-food-app"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The add-on only holds what **base Odoo and OCA 19.0 do not have** and the app really needs (see [docs/base-first.md](../blob/main/docs/base-first.md)). The app worked on base Odoo before the add-on, so show what you tried.
+        **This repo is public. Never paste keys, passwords, tokens or customer data.**
+  - type: input
+    id: app_release
+    attributes:
+      label: App and release
+      description: "Which app release number is this for (for example 0.5.x or 0.1.x)?"
+    validations:
+      required: true
+  - type: textarea
+    id: user_need
+    attributes:
+      label: What it does for the user (plain words)
+      description: "Who taps what, and what they get. No code names here."
+    validations:
+      required: true
+  - type: textarea
+    id: tried_base
+    attributes:
+      label: Tried in base Odoo first
+      description: "Model, field, screen or call you tried, and exactly what was missing."
+    validations:
+      required: true
+  - type: textarea
+    id: tried_oca
+    attributes:
+      label: Tried in OCA 19.0
+      description: "Module name and the real 19.0 branch you read (not a web listing), and why it does not fit. Write 'none exists' only after looking."
+    validations:
+      required: true
+  - type: textarea
+    id: why_failed
+    attributes:
+      label: Why it failed or is not enough
+      description: "The actual error message or the gap. Paste the real answer Odoo gave."
+    validations:
+      required: true
+  - type: textarea
+    id: without_it
+    attributes:
+      label: What breaks without it, and is there a working fallback today?
+      description: "If the app already works another way, say how, and why that is not good enough."
+    validations:
+      required: true
+  - type: textarea
+    id: calls
+    attributes:
+      label: Exact call or field names and an example
+      description: "Model, method or field names, and an example request and answer. Fake values only, no keys or secrets."
+      render: json
+    validations:
+      required: true
+  - type: dropdown
+    id: repeat_safe
+    attributes:
+      label: Needs a repeat-safe save on the server?
+      description: "Meaning: a resend after bad signal must not do the thing twice. (Existing: fs_crew_create_once.)"
+      options:
+        - "No"
+        - "Yes, and fs_crew_create_once is not enough"
+        - "Yes, fs_crew_create_once is enough (just tell us)"
+    validations:
+      required: true
+  - type: dropdown
+    id: offline
+    attributes:
+      label: Must it work offline and sync later?
+      options:
+        - "No"
+        - "Yes, queued and sent when back online"
+    validations:
+      required: true
+  - type: dropdown
+    id: databases
+    attributes:
+      label: Which Odoo databases
+      options:
+        - "Garage"
+        - "Food"
+        - "Both"
+    validations:
+      required: true
+  - type: dropdown
+    id: urgency
+    attributes:
+      label: How soon
+      options:
+        - "Blocks a release"
+        - "Wanted in the next release"
+        - "Someday"
+    validations:
+      required: true
+  - type: textarea
+    id: smallest
+    attributes:
+      label: Smallest piece you think the add-on needs (optional)
+      description: "Your idea of the thinnest version. The add-on side may shrink it or answer 'use base Odoo'."
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before you send
+      options:
+        - label: I did not paste keys, passwords, tokens or customer data.
+          required: true
+        - label: I read docs/base-first.md and tried base Odoo and OCA 19.0 first.
+          required: true
