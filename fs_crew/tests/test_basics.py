@@ -9,7 +9,7 @@ class TestBasics(TransactionCase):
         st = self.env['fs_crew.status'].with_user(user).get_status()
         self.assertEqual(st['addon'], 'fs_crew')
         self.assertRegex(st['version'], r'^\d+\.\d+\.\d+$')
-        self.assertEqual(sorted(st['features']), ['access', 'food_settings', 'push', 'request_ids', 'roles', 'status', 'updater'])
+        self.assertLessEqual({'access', 'food_settings', 'push', 'request_ids', 'roles', 'status', 'updater'}, set(st['features']))
         self.assertEqual(st['compatible'], 1)
 
     def test_role_groups(self):

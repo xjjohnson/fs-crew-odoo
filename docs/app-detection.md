@@ -1,4 +1,4 @@
-# How the apps use this add-on (1.1.0)
+# How the apps use this add-on (1.2.0)
 
 All calls are Odoo `call_kw` calls made as the signed-in user. If Odoo answers "no such model" for the status call, the add-on is absent and the app keeps its own way. Installing the add-on writes nothing from the phone and copies no data.
 
@@ -9,6 +9,7 @@ All calls are Odoo `call_kw` calls made as the signed-in user. If Odoo answers "
 | `request_ids` | `fs_crew.request.once.fs_crew_create_once(request_id, model, vals)` -> `{id, created}` | Creates one record of `model` with the user's normal rights. The same id again returns the first record and does nothing. An id is remembered 30 days. Another person using the same id, or the same id for another model, is refused. If the work fails nothing is remembered. |
 | `push` | `fs_crew.push.device.fs_crew_register_device(token, platform, app)`; `fs_crew_unregister_device(token)` | Token is the phone's own Firebase address. Register after sign-in, unregister on sign-out. Not yet tested with a real phone. |
 | `food_settings` | `fs_crew.status.fs_crew_food_settings()` -> `{key: value}` | Food app only. Returns System Parameters whose key starts `food_app.` (prefix kept). Any signed-in user, read only. **Never put secrets under `food_app.`.** |
+| `equipment_labor_end` | field `fs_crew_labor_end` on `fsm.equipment` | Garage database only. Optional date, labor end only. If the field is missing, skip it. |
 | `updater` | none for the apps | Administrators use Settings > FS Crew. |
 
 Anything else that was in 0.x is gone. See `docs/app-impact.md`.
