@@ -15,4 +15,4 @@ class FsCrewStatus(models.AbstractModel):
 
     @api.model
     def _features(self):
-        return super()._features() + ['equipment_labor_end']
+        return super()._features() + ['equipment_labor_end', 'vehicle_stock_location']

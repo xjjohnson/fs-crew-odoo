@@ -1,5 +1,8 @@
 # What changed for the apps
 
+## 1.3.0
+New field `inventory_location_id` (many2one to `stock.location`, internal locations only, optional) on `fsm.vehicle`, only where Field Service Vehicle and Inventory are installed. Set it on the vehicle form (or by write); the phone reads it through `fsm.person.vehicle_id`. If Odoo says the field does not exist, or it is empty, skip it quietly. Feature `vehicle_stock_location`. Garage database: install or upgrade `fs_crew_fsm` once under Apps.
+
 ## 1.2.0
 New field `fs_crew_labor_end` (date, optional) on `fsm.equipment`, only where Field Service is installed. Read and write it like any field; if Odoo says the field does not exist, skip it quietly. Feature `equipment_labor_end`. It is the **labor** end date only; parts or overall warranty dates from an OCA warranty module stay where they are.
 
