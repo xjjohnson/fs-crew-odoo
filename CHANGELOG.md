@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.0
+Optional field `inventory_location_id` on Field Service vehicles (`fsm.vehicle`): the truck's own stock location (internal locations only), shown on the vehicle form, in `fs_crew_fsm`. Base Odoo and OCA 19.0 (`fieldservice_vehicle`, `fieldservice_stock`, `fieldservice_equipment_stock`) have no link from a vehicle to a stock location. Feature `vehicle_stock_location`. Plain field: no new model, no compute. `fs_crew_fsm` now also needs `fieldservice_vehicle` and `stock`. Issue #51.
+
 ## 1.2.0
 New small part `fs_crew_fsm`: an optional date `fs_crew_labor_end` ("Labor warranty ends") on Field Service equipment, shown on the equipment form. It installs by itself where `fieldservice` is installed and never on the food database. It is the labor end date only, not a replacement for a warranty end date from an OCA warranty module (which this add-on does not touch or depend on). Listed as feature `equipment_labor_end`. Plain date: no compute, no new model.
 
