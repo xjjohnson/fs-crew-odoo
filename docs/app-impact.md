@@ -1,5 +1,8 @@
 # What changed for the apps
 
+## 1.1.0
+New: `fs_crew.status.fs_crew_food_settings()` -> `{key: value}` for System Parameters starting `food_app.` (prefix kept). Feature `food_settings`. Read only; to change a value an Odoo administrator edits it in Settings > Technical > System Parameters. **Never store secrets under `food_app.`**: every signed-in user can read them.
+
 ## 1.0.0 (fresh start)
 Calls that **stay**: `get_status`, `fs_crew_my_access` (shorter answer: no `can` block), `fs_crew_create_once` (now any model, normal rights), `fs_crew_register_device`, `fs_crew_unregister_device`.
 
