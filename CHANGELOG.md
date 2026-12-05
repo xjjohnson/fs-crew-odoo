@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.0
+Removed (issue #52): the six role groups (Tech, Dispatcher, Office, Sales, Warehouse, Owner), `res.users.fs_crew_my_access()`, the role-to-Odoo-group links and the install hook that made them, the `roles` and `access` features, and the "Role groups" block in Settings > FS Crew. Base Odoo groups and Employee tags already cover roles, and neither app uses these. Minor version, not 2.0.0: no app calls anything removed, `compatible` stays 1, and the repo has no rule that removals force a major bump (it is test-server only, fresh installs). `fs_crew_fsm` also moves to 1.4.0 to stay in step.
+
 ## 1.3.0
 Optional field `inventory_location_id` on Field Service vehicles (`fsm.vehicle`): the truck's own stock location (internal locations only), shown on the vehicle form, in `fs_crew_fsm`. Base Odoo and OCA 19.0 (`fieldservice_vehicle`, `fieldservice_stock`, `fieldservice_equipment_stock`) have no link from a vehicle to a stock location. Feature `vehicle_stock_location`. Plain field: no new model, no compute. `fs_crew_fsm` now also needs `fieldservice_vehicle` and `stock`. Issue #51.
 

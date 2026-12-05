@@ -40,6 +40,7 @@ Build in this add-on only if nothing fits, or ours is clearly better.
 |---|---|---|
 | Updater | none (Odoo cannot install an add-on from GitHub) | Keep |
 | Repeat-safe saves | none (no idempotency over JSON-RPC) | Keep |
-| Role groups + `my_access` + status | groups are base Odoo; one call and detection are missing | Keep, small |
+| Status (feature detection) | none; one small call | Keep, small |
+| Role groups + `my_access` | Odoo's own groups and Employee tags; neither app uses them | Removed in 1.4.0 (#52) |
 | Push to phones | Odoo has browser push only | Keep, last, untested |
 | Plans, business settings, reminders, warranty, truck, repair offers, food part | Company fields, Odoo products, `fieldservice_recurring`, activities, `fieldservice_equipment_warranty`, `fieldservice_vehicle`, Manufacturing, Quality | Out until the app states its case |

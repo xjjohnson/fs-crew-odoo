@@ -8,7 +8,7 @@ These steps are for Odoo running as a **systemd service** (for example in a Prox
    The settings page also shows this exact line, filled in, when it finds Odoo cannot write there.
 3. Restart Odoo (`sudo systemctl restart odoo`), then in Odoo: Apps > Update Apps List > install **FS Crew**. If you use OCA Field Service, also install **FS Crew - Field Service** (app ids for jobs and equipment).
    **Putting a release in by hand** (only for the first time, or when the Update button cannot do it): unzip the release into your add-ons folder (it holds the `fs_crew` folder), then give Odoo ownership of **every** FS Crew folder, including any new one, with the same `chown -R` line as step 2. A folder left owned by root makes the Update button stop with a message that shows the exact line to run.
-4. Settings > FS Crew shows the version, a **Check now** button, **Roles** and **Business settings**.
+4. Settings > FS Crew shows the version, a **Check now** button, the updater and **Push messages**.
 
 **Restart button.** After an update, the page offers a **Restart Odoo** button. It uses Odoo's own in-place restart, so it needs no `sudo` and no extra service setting. Odoo is away for about a minute and the page opens again by itself. If you would rather do it yourself the page also shows the exact `systemctl` line.
 

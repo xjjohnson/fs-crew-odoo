@@ -1,5 +1,8 @@
 # What changed for the apps
 
+## 1.4.0
+**Removed:** `res.users.fs_crew_my_access()`, the six role groups (`fs_crew.group_tech`, `group_dispatch`, `group_office`, `group_sales`, `group_warehouse`, `group_owner`), and the features `roles` and `access`. Both apps confirmed they do not use them (the tech app dropped them; the food app, 0.1.151, no longer calls `fs_crew_my_access`). Roles stay where they were before the add-on: Employee tags and Odoo's own groups. Settings > FS Crew no longer has a Roles block. Nothing else changed; `get_status`, `fs_crew_create_once`, `fs_crew_food_settings`, `fs_crew_labor_end`, vehicle stock location, updater and push are as before. `compatible` stays 1. Fresh installs only (test server): an upgrade from 1.3.0 would leave the old groups behind as unused records, so reinstall.
+
 ## 1.3.0
 New field `inventory_location_id` (many2one to `stock.location`, internal locations only, optional) on `fsm.vehicle`, only where Field Service Vehicle and Inventory are installed. Set it on the vehicle form (or by write); the phone reads it through `fsm.person.vehicle_id`. If Odoo says the field does not exist, or it is empty, skip it quietly. Feature `vehicle_stock_location`. Garage database: install or upgrade `fs_crew_fsm` once under Apps.
 

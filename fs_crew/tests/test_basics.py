@@ -9,32 +9,8 @@ class TestBasics(TransactionCase):
         st = self.env['fs_crew.status'].with_user(user).get_status()
         self.assertEqual(st['addon'], 'fs_crew')
         self.assertRegex(st['version'], r'^\d+\.\d+\.\d+$')
-        self.assertLessEqual({'access', 'food_settings', 'push', 'request_ids', 'roles', 'status', 'updater'}, set(st['features']))
+        self.assertLessEqual({'food_settings', 'push', 'request_ids', 'status', 'updater'}, set(st['features']))
         self.assertEqual(st['compatible'], 1)
-
-    def test_role_groups(self):
-        owner = self.env.ref('fs_crew.group_owner')
-        self.assertIn(self.env.ref('fs_crew.group_dispatch'), owner.all_implied_ids)
-        for r in ('tech', 'dispatch', 'office', 'sales', 'warehouse', 'owner'):
-            g = self.env.ref('fs_crew.group_' + r)
-            self.assertIn(self.env.ref('base.group_user'), g.all_implied_ids)
-        self.assertNotIn(self.env.ref('fs_crew.group_dispatch'), self.env.ref('fs_crew.group_tech').all_implied_ids)
-
-    def test_link_groups_adds_only_and_touches_no_user(self):
-        links = self.env['fs_crew.role.links']
-        users_before = self.env['res.users'].search_count([])
-        out = links.link_groups()
-        self.assertIn('linked', out)
-        self.assertEqual(self.env['res.users'].search_count([]), users_before)
-
-    def test_my_access(self):
-        mk = lambda xml, login: self.env['res.users'].create({'name': login, 'login': login, 'group_ids': [(6, 0, [self.env.ref(xml).id])]})
-        owner, tech = mk('fs_crew.group_owner', 'o@example.com'), mk('fs_crew.group_tech', 't@example.com')
-        a = self.env['res.users'].with_user(owner).fs_crew_my_access()
-        self.assertTrue(a['isOwner'])
-        self.assertEqual(sorted(a['roles']), ['dispatch', 'owner'])
-        b = self.env['res.users'].with_user(tech).fs_crew_my_access()
-        self.assertEqual((b['roles'], b['isOwner'], b['isAdmin']), (['tech'], False, False))
 
     def test_food_settings_reads_only_the_food_app_prefix(self):
         P = self.env['ir.config_parameter'].sudo()

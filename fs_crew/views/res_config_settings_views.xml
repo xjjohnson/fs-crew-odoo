@@ -59,11 +59,6 @@
                             <field name="fs_crew_github_token" password="True"/>
                         </setting>
                     </block>
-                    <block title="Roles" name="fs_crew_roles">
-                        <setting string="Role groups" help="Tech, Dispatcher, Office, Sales, Warehouse and Owner are groups on each user (Settings > Users). Each includes only the Odoo access it needs.">
-                            <div class="mt8"><button name="action_fs_crew_link_groups" type="object" string="Re-check links to installed apps" class="btn btn-link"/></div>
-                        </setting>
-                    </block>
                     <block title="Push messages" name="fs_crew_push">
                         <setting string="Push messages to phones" help="Sends messages to the phones of people signed in to the app. Needs a Firebase project (Project settings > Service accounts > Generate new private key). Messages go from your Odoo straight to Google; nothing passes through anyone else.">
                             <field name="fs_crew_push_on"/>
