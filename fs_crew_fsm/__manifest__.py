@@ -8,7 +8,7 @@ an OCA warranty module may add. Also adds one optional stock location to each
 Field Service vehicle (the truck's stock). It installs by itself where Field Service, Field Service Vehicle and Inventory
 are installed and never on a database without it.
 """,
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.4.0',
     'category': 'Services/Field Service',
     'author': 'FS Crew',
     'website': 'https://github.com/xjjohnson/fs-crew-odoo',

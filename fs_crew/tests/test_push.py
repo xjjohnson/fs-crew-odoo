@@ -33,8 +33,8 @@ class TestPush(TransactionCase):
         self.Dev = self.env['fs_crew.push.device']
         self.key = fake_key()
         self.params = self.env['ir.config_parameter'].sudo()
-        self.user = self.env['res.users'].create({'name': 'T', 'login': 't@example.com', 'group_ids': [(6, 0, [self.env.ref('fs_crew.group_tech').id])]})
-        self.other = self.env['res.users'].create({'name': 'O', 'login': 'o@example.com', 'group_ids': [(6, 0, [self.env.ref('fs_crew.group_tech').id])]})
+        self.user = self.env['res.users'].create({'name': 'T', 'login': 't@example.com', 'group_ids': [(6, 0, [self.env.ref('base.group_user').id])]})
+        self.other = self.env['res.users'].create({'name': 'O', 'login': 'o@example.com', 'group_ids': [(6, 0, [self.env.ref('base.group_user').id])]})
 
     def _on(self):
         self.params.set_param(push_mod.P_KEY, json.dumps(self.key))

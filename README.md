@@ -7,7 +7,7 @@ Version 1.0.0 is a fresh start. The earlier code (0.1 to 0.12) is kept on the br
 ## What it holds
 - **Updater** (Settings > FS Crew): shows the installed version, checks GitHub releases, installs a new release with safety checks, restarts Odoo, finishes the upgrade, and can go back. `docs/updater.md`.
 - **Repeat-safe saves**: a request id is remembered for 30 days with its answer, so a resend after bad signal does nothing twice. `fs_crew.request.once.fs_crew_create_once(request_id, model, vals)`. Normal Odoo rights apply.
-- **Roles and status**: six role groups (Tech, Dispatcher, Office, Sales, Warehouse, Owner), `res.users.fs_crew_my_access()` and `fs_crew.status.get_status()`.
+- **Status**: `fs_crew.status.get_status()` (version and feature list). Who a person is and what they may do comes from Odoo itself (Employee tags, Odoo groups).
 - **Push messages** (not yet tested on a real phone): the business's own Firebase key kept in Odoo, per-user device addresses.
 
 The calls are listed in `docs/app-detection.md`. What changed for the apps: `docs/app-impact.md`. How to install: `docs/install.md`.

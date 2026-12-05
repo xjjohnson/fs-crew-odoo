@@ -112,7 +112,3 @@ class ResConfigSettings(models.TransientModel):
     def action_fs_crew_rollback(self):
         self.env['fs_crew.updater'].rollback()
         return self._fs_crew_reload()
-
-    def action_fs_crew_link_groups(self):
-        self.env['fs_crew.role.links'].link_groups()
-        return self._fs_crew_reload()

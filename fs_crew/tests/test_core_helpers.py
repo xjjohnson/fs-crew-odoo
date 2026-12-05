@@ -7,10 +7,9 @@ class TestCoreHelpers(TransactionCase):
 
     def setUp(self):
         super().setUp()
-        mk = lambda xml, login: self.env['res.users'].create({'name': login, 'login': login, 'group_ids': [(6, 0, [self.env.ref(xml).id])]})
-        self.owner = mk('fs_crew.group_owner', 'owner@example.com')
-        self.tech = mk('fs_crew.group_tech', 'tech@example.com')
-        self.office = mk('fs_crew.group_office', 'office@example.com')
+        mk = lambda login: self.env['res.users'].create({'name': login, 'login': login, 'group_ids': [(6, 0, [self.env.ref('base.group_user').id])]})
+        self.tech = mk('tech@example.com')
+        self.office = mk('office@example.com')
 
     # ---- request ids (#26)
     def test_run_once_returns_first_answer(self):
