@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.0
+New part `fs_crew_pos_phone` (issue #60, food database only, not installed automatically). On the register's customer display (the page opened by QR code), a number pad asks for a phone number while an order has items. The register finds the one customer whose phone ends in the same 10 digits, puts them on the open order, and Odoo's own loyalty applies. No match, two matches, an empty order, or a customer the cashier already chose: nothing changes. It never creates a customer, shows the customer only their first name, and stops after 5 tries a minute. Base Odoo 19 and OCA/pos have no input on the customer display; no phone app calls it. `fs_crew` and `fs_crew_fsm` move to 1.5.0 to stay in step (the release zip needs one version for every part).
+
 ## 1.4.0
 Removed (issue #52): the six role groups (Tech, Dispatcher, Office, Sales, Warehouse, Owner), `res.users.fs_crew_my_access()`, the role-to-Odoo-group links and the install hook that made them, the `roles` and `access` features, and the "Role groups" block in Settings > FS Crew. Base Odoo groups and Employee tags already cover roles, and neither app uses these. Minor version, not 2.0.0: no app calls anything removed, `compatible` stays 1, and the repo has no rule that removals force a major bump (it is test-server only, fresh installs). `fs_crew_fsm` also moves to 1.4.0 to stay in step.
 

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="fs_crew_pos_phone.CustomerDisplay" t-inherit="point_of_sale.CustomerDisplay" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_customer_display_main')]/div[last()]" position="before">
+            <div t-if="showPhoneBox" class="o_fs_crew_phone_box border-top bg-view p-3 d-flex flex-column align-items-center gap-2">
+                <div class="fs-4 fw-bolder">Loyalty: enter your phone number</div>
+                <div class="o_fs_crew_phone_digits fs-2 fw-bolder text-center" style="min-height: 3rem;" t-esc="phoneBox.digits or ' '"/>
+                <div class="d-flex flex-wrap justify-content-center gap-2" style="max-width: 20rem;">
+                    <t t-foreach="['1','2','3','4','5','6','7','8','9']" t-as="d" t-key="d">
+                        <button class="btn btn-secondary btn-lg o_fs_crew_phone_key" style="width: 6rem;" t-on-click="() => this.phoneKey(d)" t-esc="d"/>
+                    </t>
+                    <button class="btn btn-light btn-lg o_fs_crew_phone_back" style="width: 6rem;" t-on-click="() => this.phoneBack()">&#9003;</button>
+                    <button class="btn btn-secondary btn-lg o_fs_crew_phone_key" style="width: 6rem;" t-on-click="() => this.phoneKey('0')">0</button>
+                    <button class="btn btn-primary btn-lg o_fs_crew_phone_ok" style="width: 6rem;" t-att-disabled="phoneBox.busy" t-on-click="() => this.phoneSend()">OK</button>
+                </div>
+                <div t-if="phoneBox.message" class="o_fs_crew_phone_message text-danger fs-5" t-esc="phoneBox.message"/>
+            </div>
+            <div t-elif="order.fsCrewCustomerName and !order.finalized" class="o_fs_crew_phone_hello border-top bg-view p-3 text-center fs-3 fw-bolder">
+                Hi <t t-esc="order.fsCrewCustomerName"/>, your loyalty is on this order.
+            </div>
+        </xpath>
+    </t>
+</templates>

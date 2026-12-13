@@ -1,5 +1,8 @@
 # What changed for the apps
 
+## 1.5.0
+Nothing for either phone app. New optional part `fs_crew_pos_phone` for the food database's Point of Sale register (customers type their phone number on the customer display). No calls or fields for the apps; `get_status` and everything else are as before. Install it under Apps if wanted. `compatible` stays 1.
+
 ## 1.4.0
 **Removed:** `res.users.fs_crew_my_access()`, the six role groups (`fs_crew.group_tech`, `group_dispatch`, `group_office`, `group_sales`, `group_warehouse`, `group_owner`), and the features `roles` and `access`. Both apps confirmed they do not use them (the tech app dropped them; the food app, 0.1.151, no longer calls `fs_crew_my_access`). Roles stay where they were before the add-on: Employee tags and Odoo's own groups. Settings > FS Crew no longer has a Roles block. Nothing else changed; `get_status`, `fs_crew_create_once`, `fs_crew_food_settings`, `fs_crew_labor_end`, vehicle stock location, updater and push are as before. `compatible` stays 1. Fresh installs only (test server): an upgrade from 1.3.0 would leave the old groups behind as unused records, so reinstall.
 
