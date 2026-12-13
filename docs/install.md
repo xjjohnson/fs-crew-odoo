@@ -6,7 +6,7 @@ These steps are for Odoo running as a **systemd service** (for example in a Prox
 2. **Let the Odoo user write there.** This is what lets the Update button swap folders. Run this on the server, using your add-ons folder and the user your Odoo service runs as (often `odoo`):
    `sudo chown -R odoo:odoo /path/to/your/addons`
    The settings page also shows this exact line, filled in, when it finds Odoo cannot write there.
-3. Restart Odoo (`sudo systemctl restart odoo`), then in Odoo: Apps > Update Apps List > install **FS Crew**. If you use OCA Field Service, also install **FS Crew - Field Service** (app ids for jobs and equipment).
+3. Restart Odoo (`sudo systemctl restart odoo`), then in Odoo: Apps > Update Apps List > install **FS Crew**. If you use OCA Field Service, also install **FS Crew - Field Service**. On the food database, if you want customers to type their phone number on the register display, also install **FS Crew - Register phone number box** (needs Point of Sale and Loyalty).
    **Putting a release in by hand** (only for the first time, or when the Update button cannot do it): unzip the release into your add-ons folder (it holds the `fs_crew` folder), then give Odoo ownership of **every** FS Crew folder, including any new one, with the same `chown -R` line as step 2. A folder left owned by root makes the Update button stop with a message that shows the exact line to run.
 4. Settings > FS Crew shows the version, a **Check now** button, the updater and **Push messages**.
 

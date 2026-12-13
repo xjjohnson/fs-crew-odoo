@@ -42,5 +42,6 @@ Build in this add-on only if nothing fits, or ours is clearly better.
 | Repeat-safe saves | none (no idempotency over JSON-RPC) | Keep |
 | Status (feature detection) | none; one small call | Keep, small |
 | Role groups + `my_access` | Odoo's own groups and Employee tags; neither app uses them | Removed in 1.4.0 (#52) |
+| Register phone number box (#60, food only) | Base customer display is read-only; OCA/pos 19.0 has nothing for it; only a paid module exists | Built as its own part `fs_crew_pos_phone`, an exception to "what the apps need" that Justin chose on Dec 13 2026 |
 | Push to phones | Odoo has browser push only | Keep, last, untested |
 | Plans, business settings, reminders, warranty, truck, repair offers, food part | Company fields, Odoo products, `fieldservice_recurring`, activities, `fieldservice_equipment_warranty`, `fieldservice_vehicle`, Manufacturing, Quality | Out until the app states its case |

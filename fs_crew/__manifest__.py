@@ -13,7 +13,7 @@ the OCA modules do not have:
 * A status call (version and features)
 * Push messages to phones through the business's own Firebase project (untested)
 """,
-    'version': '19.0.1.4.0',
+    'version': '19.0.1.5.0',
     'category': 'Services/Field Service',
     'author': 'FS Crew',
     'website': 'https://github.com/xjjohnson/fs-crew-odoo',
